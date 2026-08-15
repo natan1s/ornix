@@ -1,0 +1,27 @@
+[package]
+name = "ornix-desktop"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-fs = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-store = "2"
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+tokio = { workspace = true, features = ["full"] }
+uuid = { workspace = true, features = ["v7", "serde"] }
+chrono = { workspace = true, features = ["serde"] }
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+
+# Internal crates
+ornix-sync = { workspace = true }
+ornix-config = { workspace = true }
+ornix-auth = { workspace = true }
+ornix-protocol = { workspace = true }
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }

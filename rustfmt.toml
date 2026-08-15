@@ -1,0 +1,8 @@
+edition = "2021"
+max_width = 100
+use_small_heuristics = "Max"
+imports_granularity = "Crate"
+group_imports = "StdExternalCrate"
+reorder_imports = true
+trailing_semicolon = true
+match_block_trailing_comma = true

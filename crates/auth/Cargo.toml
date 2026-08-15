@@ -1,0 +1,17 @@
+[package]
+name = "ornix-auth"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ornix-domain = { workspace = true }
+ornix-tenant = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+jsonwebtoken = { workspace = true }
+openidconnect = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+thiserror = { workspace = true }
+reqwest = { workspace = true }
+tracing = { workspace = true }

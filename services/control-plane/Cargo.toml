@@ -1,0 +1,28 @@
+[package]
+name = "ornix-control-plane"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "ornix-control-plane"
+path = "src/main.rs"
+
+[dependencies]
+ornix-domain = { workspace = true }
+ornix-database = { workspace = true }
+ornix-auth = { workspace = true }
+ornix-tenant = { workspace = true }
+ornix-protocol = { workspace = true }
+ornix-config = { workspace = true }
+ornix-observability = { workspace = true }
+axum = { workspace = true }
+tokio = { workspace = true }
+tower = { workspace = true }
+tower-http = { workspace = true }
+serde = { workspace = true }
+uuid = { workspace = true }
+tracing = { workspace = true }
+thiserror = { workspace = true }
+serde_json = { workspace = true }
+sqlx = { workspace = true }
+anyhow = { workspace = true }

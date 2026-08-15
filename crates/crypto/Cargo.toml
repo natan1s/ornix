@@ -1,0 +1,12 @@
+[package]
+name = "ornix-crypto"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ring = { workspace = true }
+serde = { workspace = true }
+hex = "0.4"
+thiserror = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }

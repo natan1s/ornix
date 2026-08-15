@@ -1,0 +1,104 @@
+[workspace]
+resolver = "2"
+members = [
+    # Services
+    "services/api",
+    "services/control-plane",
+    "services/registry",
+    "services/worker",
+    "services/scheduler",
+    "services/agent",
+
+    # Shared crates
+    "crates/domain",
+    "crates/database",
+    "crates/auth",
+    "crates/tenant",
+    "crates/permissions",
+    "crates/crypto",
+    "crates/events",
+    "crates/storage",
+    "crates/sync",
+    "crates/registry-client",
+    "crates/protocol",
+    "crates/config",
+    "crates/observability",
+
+    # ERP modules
+    "modules/accounting",
+    "modules/inventory",
+    "modules/sales",
+    "modules/purchasing",
+    "modules/crm",
+    "modules/hr",
+
+    # Tauri apps
+    "apps/desktop/src-tauri",
+    "apps/mobile/src-tauri",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+rust-version = "1.80"
+
+[workspace.dependencies]
+# Web framework
+axum = "0.8"
+tokio = { version = "1", features = ["full"] }
+tower = "0.5"
+tower-http = { version = "0.6", features = ["cors", "trace", "request-id"] }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Database
+sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "chrono", "json", "rust_decimal"] }
+
+# Async & messaging
+async-nats = "0.38"
+futures = "0.3"
+
+# Object storage
+aws-sdk-s3 = "1"
+
+# Auth
+jsonwebtoken = "9"
+openidconnect = "4"
+
+# Cryptography
+ring = "0.17"
+
+# Observability
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+opentelemetry = "0.27"
+opentelemetry-otlp = "0.27"
+opentelemetry_sdk = "0.27"
+
+# Utilities
+uuid = { version = "1", features = ["v4", "v7", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+rust_decimal = { version = "1", features = ["serde"] }
+thiserror = "2"
+anyhow = "1"
+validator = { version = "0.18", features = ["derive"] }
+reqwest = { version = "0.12", features = ["json"] }
+url = "2"
+
+# Internal crates
+ornix-domain = { path = "crates/domain" }
+ornix-database = { path = "crates/database" }
+ornix-auth = { path = "crates/auth" }
+ornix-tenant = { path = "crates/tenant" }
+ornix-permissions = { path = "crates/permissions" }
+ornix-crypto = { path = "crates/crypto" }
+ornix-events = { path = "crates/events" }
+ornix-storage = { path = "crates/storage" }
+ornix-sync = { path = "crates/sync" }
+ornix-registry-client = { path = "crates/registry-client" }
+ornix-protocol = { path = "crates/protocol" }
+ornix-config = { path = "crates/config" }
+ornix-observability = { path = "crates/observability" }

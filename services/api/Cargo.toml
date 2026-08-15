@@ -1,0 +1,34 @@
+[package]
+name = "ornix-api"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "ornix-api"
+path = "src/main.rs"
+
+[dependencies]
+ornix-domain = { workspace = true }
+ornix-database = { workspace = true }
+ornix-auth = { workspace = true }
+ornix-tenant = { workspace = true }
+ornix-permissions = { workspace = true }
+ornix-crypto = { workspace = true }
+ornix-events = { workspace = true }
+ornix-storage = { workspace = true }
+ornix-protocol = { workspace = true }
+ornix-config = { workspace = true }
+ornix-observability = { workspace = true }
+axum = { workspace = true }
+tokio = { workspace = true }
+tower = { workspace = true }
+tower-http = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+tracing = { workspace = true }
+thiserror = { workspace = true }
+validator = { workspace = true }
+sqlx = { workspace = true }
+anyhow = { workspace = true }

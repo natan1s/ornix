@@ -1,0 +1,23 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "jsx": "react-jsx",
+    "paths": {
+      "@ornix/ui": ["../../packages/ui/src"],
+      "@ornix/ui/*": ["../../packages/ui/src/*"],
+      "@ornix/api-client": ["../../packages/api-client/src"],
+      "@ornix/api-client/*": ["../../packages/api-client/src/*"],
+      "@ornix/schemas": ["../../packages/schemas/src"],
+      "@ornix/schemas/*": ["../../packages/schemas/src/*"],
+      "@ornix/auth": ["../../packages/auth/src"],
+      "@ornix/auth/*": ["../../packages/auth/src/*"],
+      "@ornix/config": ["../../packages/config/src"],
+      "@ornix/config/*": ["../../packages/config/src/*"],
+      "@ornix/utils": ["../../packages/utils/src"],
+      "@ornix/utils/*": ["../../packages/utils/src/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "index.html"],
+  "exclude": ["node_modules", "dist", "src-tauri"]
+}

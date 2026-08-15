@@ -1,0 +1,11 @@
+[package]
+name = "ornix-permissions"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ornix-domain = { workspace = true }
+ornix-tenant = { workspace = true }
+serde = { workspace = true }
+uuid = { workspace = true }
+thiserror = { workspace = true }

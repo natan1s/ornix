@@ -1,0 +1,23 @@
+[package]
+name = "ornix-purchasing"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ornix-domain = { workspace = true }
+ornix-database = { workspace = true }
+ornix-auth = { workspace = true }
+ornix-tenant = { workspace = true }
+ornix-permissions = { workspace = true }
+ornix-events = { workspace = true }
+ornix-protocol = { workspace = true }
+axum = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+uuid = { workspace = true }
+chrono = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+validator = { workspace = true }
+sqlx = { workspace = true }
+rust_decimal = { workspace = true }

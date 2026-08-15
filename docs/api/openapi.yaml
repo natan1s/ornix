@@ -1,0 +1,625 @@
+openapi: 3.1.0
+info:
+  title: Ornix API
+  description: |
+    The Ornix Platform API provides programmatic access to the Operational
+    Resource Nexus — a modular, high-performance ERP platform with
+    offline-first capabilities.
+  version: "1.0.0"
+  contact:
+    name: Ornix Team
+    url: https://github.com/ornix/ornix
+  license:
+    name: MIT OR Apache-2.0
+    url: https://github.com/ornix/ornix/blob/main/LICENSE
+
+servers:
+  - url: http://localhost:3000
+    description: Local development
+
+tags:
+  - name: Health
+    description: Health check endpoints
+  - name: Tenants
+    description: Tenant management
+  - name: Users
+    description: User management
+  - name: Shared Files
+    description: Device-centric file sharing
+
+paths:
+  /health/live:
+    get:
+      operationId: healthLive
+      summary: Liveness probe
+      description: Returns 200 if the service is running.
+      tags: [Health]
+      responses:
+        "200":
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                required:
+                  - status
+
+  /health/ready:
+    get:
+      operationId: healthReady
+      summary: Readiness probe
+      description: Returns 200 if the service is ready to accept requests (database, cache, and NATS are connected).
+      tags: [Health]
+      responses:
+        "200":
+          description: Service is ready
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ready
+                  checks:
+                    type: object
+                    properties:
+                      database:
+                        type: string
+                        example: ok
+                      redis:
+                        type: string
+                        example: ok
+                      nats:
+                        type: string
+                        example: ok
+                required:
+                  - status
+        "503":
+          description: Service is not ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+
+  /v1/tenants:
+    get:
+      operationId: listTenants
+      summary: List tenants
+      description: Returns a paginated list of tenants. Requires admin privileges.
+      tags: [Tenants]
+      parameters:
+        - $ref: "#/components/parameters/PaginationLimit"
+        - $ref: "#/components/parameters/PaginationOffset"
+      responses:
+        "200":
+          description: List of tenants
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Tenant"
+                  total:
+                    type: integer
+                    example: 42
+                required:
+                  - data
+                  - total
+        "401":
+          description: Unauthorized
+        "403":
+          description: Forbidden — admin only
+    post:
+      operationId: createTenant
+      summary: Create a tenant
+      description: Creates a new tenant with the given name and slug.
+      tags: [Tenants]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: Demo Corp
+                slug:
+                  type: string
+                  example: demo-corp
+                settings:
+                  type: object
+                  example:
+                    theme: blue
+                    currency: USD
+              required:
+                - name
+                - slug
+      responses:
+        "201":
+          description: Tenant created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+        "409":
+          description: Slug already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+
+  /v1/tenants/{tenantId}:
+    get:
+      operationId: getTenant
+      summary: Get tenant by ID
+      tags: [Tenants]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+      responses:
+        "200":
+          description: Tenant details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+        "404":
+          description: Tenant not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+    patch:
+      operationId: updateTenant
+      summary: Update tenant
+      tags: [Tenants]
+      parameters:
+        - $ref: "#/components/parameters/TenantId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                settings:
+                  type: object
+      responses:
+        "200":
+          description: Tenant updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Tenant"
+        "404":
+          description: Tenant not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+
+  /v1/users:
+    get:
+      operationId: listUsers
+      summary: List users
+      description: Returns a paginated list of users in the current tenant.
+      tags: [Users]
+      parameters:
+        - $ref: "#/components/parameters/PaginationLimit"
+        - $ref: "#/components/parameters/PaginationOffset"
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/User"
+                  total:
+                    type: integer
+                required:
+                  - data
+                  - total
+        "401":
+          description: Unauthorized
+    post:
+      operationId: createUser
+      summary: Create a user
+      tags: [Users]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: user@example.com
+                display_name:
+                  type: string
+                  example: Jane Doe
+                role_ids:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+              required:
+                - email
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+
+  /v1/files/shared:
+    get:
+      operationId: listSharedFiles
+      summary: List shared files
+      description: Returns a paginated list of files shared with the current user.
+      tags: [Shared Files]
+      parameters:
+        - $ref: "#/components/parameters/PaginationLimit"
+        - $ref: "#/components/parameters/PaginationOffset"
+      responses:
+        "200":
+          description: List of shared files
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/SharedFile"
+                  total:
+                    type: integer
+                required:
+                  - data
+                  - total
+        "401":
+          description: Unauthorized
+    post:
+      operationId: shareFile
+      summary: Share a file
+      description: Upload file metadata and specify recipients. The file payload is relayed from the sender's device.
+      tags: [Shared Files]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                file_name:
+                  type: string
+                  example: report-q4.pdf
+                mime_type:
+                  type: string
+                  example: application/pdf
+                file_size:
+                  type: integer
+                  format: int64
+                  example: 1048576
+                checksum:
+                  type: string
+                  example: sha256:e3b0c44298fc1c149...
+                sender_device_id:
+                  type: string
+                  example: desktop-abc123
+                recipient_ids:
+                  type: array
+                  items:
+                    type: string
+                    format: uuid
+                context_type:
+                  type: string
+                  example: invoice
+                context_id:
+                  type: string
+                  format: uuid
+              required:
+                - file_name
+                - mime_type
+                - file_size
+                - checksum
+                - sender_device_id
+                - recipient_ids
+      responses:
+        "201":
+          description: File shared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SharedFile"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+        "413":
+          description: File exceeds maximum size
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+
+  /v1/files/shared/{fileId}/download:
+    post:
+      operationId: downloadSharedFile
+      summary: Download a shared file
+      description: |
+        Initiates a file download. The server will attempt to relay the file
+        from the sender's device (if online) or from the server's temporary
+        cache. Returns a pre-signed URL or streams the file directly.
+      tags: [Shared Files]
+      parameters:
+        - name: fileId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: File download (streaming or pre-signed URL)
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+            application/json:
+              schema:
+                type: object
+                properties:
+                  download_url:
+                    type: string
+                    format: uri
+                  expires_at:
+                    type: string
+                    format: date-time
+        "404":
+          description: File not found or access denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+        "410":
+          description: File relay expired — source device offline and cache expired
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorBody"
+
+components:
+  parameters:
+    PaginationLimit:
+      name: limit
+      in: query
+      description: Maximum number of items to return
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    PaginationOffset:
+      name: offset
+      in: query
+      description: Number of items to skip
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    TenantId:
+      name: tenantId
+      in: path
+      required: true
+      description: Tenant UUID
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    ErrorBody:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              description: Machine-readable error code
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              description: Human-readable error message
+              example: The request body is invalid
+            details:
+              type: array
+              items:
+                type: object
+                properties:
+                  field:
+                    type: string
+                  message:
+                    type: string
+          required:
+            - code
+            - message
+      required:
+        - error
+
+    PaginationParams:
+      type: object
+      properties:
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+        offset:
+          type: integer
+          minimum: 0
+          default: 0
+
+    Tenant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "a0000000-0000-0000-0000-000000000001"
+        name:
+          type: string
+          example: Demo Corp
+        slug:
+          type: string
+          example: demo-corp
+        status:
+          type: string
+          enum: [active, suspended, decommissioned]
+          example: active
+        settings:
+          type: object
+          example:
+            theme: blue
+            currency: USD
+            timezone: UTC
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - slug
+        - status
+        - created_at
+        - updated_at
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "c0000000-0000-0000-0000-000000000001"
+        tenant_id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+          example: admin@demo-corp.com
+        display_name:
+          type: string
+          example: Admin User
+        status:
+          type: string
+          enum: [active, suspended, deactivated]
+          example: active
+        last_login_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - tenant_id
+        - email
+        - status
+        - created_at
+        - updated_at
+
+    SharedFile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        tenant_id:
+          type: string
+          format: uuid
+        file_name:
+          type: string
+          example: report-q4.pdf
+        mime_type:
+          type: string
+          example: application/pdf
+        file_size:
+          type: integer
+          format: int64
+          example: 1048576
+        checksum:
+          type: string
+          example: "sha256:e3b0c44298fc1c149"
+        sender_id:
+          type: string
+          format: uuid
+        sender_device_id:
+          type: string
+          example: desktop-abc123
+        context_type:
+          type: string
+          nullable: true
+          example: invoice
+        context_id:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          type: string
+          enum: [available, expired, deleted]
+          example: available
+        created_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - tenant_id
+        - file_name
+        - mime_type
+        - file_size
+        - checksum
+        - sender_id
+        - sender_device_id
+        - status
+        - created_at
