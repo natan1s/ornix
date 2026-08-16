@@ -1,10 +1,10 @@
-use uuid::Uuid;
 use sqlx::PgPool;
 use sqlx::Row;
+use uuid::Uuid;
 
-use crate::domain::*;
 use crate::application::SalesError;
 use crate::application::SalesResult;
+use crate::domain::*;
 
 fn db_err(e: sqlx::Error) -> SalesError {
     SalesError::Database(e.to_string())
@@ -19,74 +19,102 @@ fn row_to_customer(row: &sqlx::postgres::PgRow) -> Result<Customer, SalesError> 
         email: row.try_get("email").map_err(|e| SalesError::Database(e.to_string()))?,
         phone: row.try_get("phone").map_err(|e| SalesError::Database(e.to_string()))?,
         address: row.try_get("address").map_err(|e| SalesError::Database(e.to_string()))?,
-        credit_limit: row.try_get("credit_limit").map_err(|e| SalesError::Database(e.to_string()))?,
-        payment_terms: row.try_get("payment_terms").map_err(|e| SalesError::Database(e.to_string()))?,
+        credit_limit: row
+            .try_get("credit_limit")
+            .map_err(|e| SalesError::Database(e.to_string()))?,
+        payment_terms: row
+            .try_get("payment_terms")
+            .map_err(|e| SalesError::Database(e.to_string()))?,
         is_active: row.try_get("is_active").map_err(|e| SalesError::Database(e.to_string()))?,
     })
 }
 
 fn row_to_quotation(row: &sqlx::postgres::PgRow) -> Result<Quotation, SalesError> {
-    let status_str: String = row.try_get("status").map_err(|e| SalesError::Database(e.to_string()))?;
-    let status = serde_json::from_str(&format!("\"{}\"", status_str)).unwrap_or(QuotationStatus::Draft);
+    let status_str: String =
+        row.try_get("status").map_err(|e| SalesError::Database(e.to_string()))?;
+    let status =
+        serde_json::from_str(&format!("\"{}\"", status_str)).unwrap_or(QuotationStatus::Draft);
     Ok(Quotation {
         id: row.try_get("id").map_err(|e| SalesError::Database(e.to_string()))?,
         tenant_id: row.try_get("tenant_id").map_err(|e| SalesError::Database(e.to_string()))?,
         customer_id: row.try_get("customer_id").map_err(|e| SalesError::Database(e.to_string()))?,
-        quotation_date: row.try_get("quotation_date").map_err(|e| SalesError::Database(e.to_string()))?,
+        quotation_date: row
+            .try_get("quotation_date")
+            .map_err(|e| SalesError::Database(e.to_string()))?,
         valid_until: row.try_get("valid_until").map_err(|e| SalesError::Database(e.to_string()))?,
         status,
-        total_amount: row.try_get("total_amount").map_err(|e| SalesError::Database(e.to_string()))?,
+        total_amount: row
+            .try_get("total_amount")
+            .map_err(|e| SalesError::Database(e.to_string()))?,
         currency: row.try_get("currency").map_err(|e| SalesError::Database(e.to_string()))?,
         lines: Vec::new(),
     })
 }
 
 fn row_to_order(row: &sqlx::postgres::PgRow) -> Result<SalesOrder, SalesError> {
-    let status_str: String = row.try_get("status").map_err(|e| SalesError::Database(e.to_string()))?;
-    let status = serde_json::from_str(&format!("\"{}\"", status_str)).unwrap_or(SalesOrderStatus::Draft);
+    let status_str: String =
+        row.try_get("status").map_err(|e| SalesError::Database(e.to_string()))?;
+    let status =
+        serde_json::from_str(&format!("\"{}\"", status_str)).unwrap_or(SalesOrderStatus::Draft);
     Ok(SalesOrder {
         id: row.try_get("id").map_err(|e| SalesError::Database(e.to_string()))?,
         tenant_id: row.try_get("tenant_id").map_err(|e| SalesError::Database(e.to_string()))?,
         customer_id: row.try_get("customer_id").map_err(|e| SalesError::Database(e.to_string()))?,
         order_date: row.try_get("order_date").map_err(|e| SalesError::Database(e.to_string()))?,
-        delivery_date: row.try_get("delivery_date").map_err(|e| SalesError::Database(e.to_string()))?,
+        delivery_date: row
+            .try_get("delivery_date")
+            .map_err(|e| SalesError::Database(e.to_string()))?,
         status,
-        total_amount: row.try_get("total_amount").map_err(|e| SalesError::Database(e.to_string()))?,
+        total_amount: row
+            .try_get("total_amount")
+            .map_err(|e| SalesError::Database(e.to_string()))?,
         currency: row.try_get("currency").map_err(|e| SalesError::Database(e.to_string()))?,
         lines: Vec::new(),
     })
 }
 
 fn row_to_invoice(row: &sqlx::postgres::PgRow) -> Result<Invoice, SalesError> {
-    let status_str: String = row.try_get("status").map_err(|e| SalesError::Database(e.to_string()))?;
-    let status = serde_json::from_str(&format!("\"{}\"", status_str)).unwrap_or(InvoiceStatus::Draft);
+    let status_str: String =
+        row.try_get("status").map_err(|e| SalesError::Database(e.to_string()))?;
+    let status =
+        serde_json::from_str(&format!("\"{}\"", status_str)).unwrap_or(InvoiceStatus::Draft);
     Ok(Invoice {
         id: row.try_get("id").map_err(|e| SalesError::Database(e.to_string()))?,
         tenant_id: row.try_get("tenant_id").map_err(|e| SalesError::Database(e.to_string()))?,
         customer_id: row.try_get("customer_id").map_err(|e| SalesError::Database(e.to_string()))?,
         order_id: row.try_get("order_id").map_err(|e| SalesError::Database(e.to_string()))?,
-        invoice_date: row.try_get("invoice_date").map_err(|e| SalesError::Database(e.to_string()))?,
+        invoice_date: row
+            .try_get("invoice_date")
+            .map_err(|e| SalesError::Database(e.to_string()))?,
         due_date: row.try_get("due_date").map_err(|e| SalesError::Database(e.to_string()))?,
         status,
         subtotal: row.try_get("subtotal").map_err(|e| SalesError::Database(e.to_string()))?,
         tax_amount: row.try_get("tax_amount").map_err(|e| SalesError::Database(e.to_string()))?,
-        total_amount: row.try_get("total_amount").map_err(|e| SalesError::Database(e.to_string()))?,
+        total_amount: row
+            .try_get("total_amount")
+            .map_err(|e| SalesError::Database(e.to_string()))?,
         currency: row.try_get("currency").map_err(|e| SalesError::Database(e.to_string()))?,
         lines: Vec::new(),
     })
 }
 
 fn row_to_payment(row: &sqlx::postgres::PgRow) -> Result<Payment, SalesError> {
-    let payment_method_str: String = row.try_get("payment_method").map_err(|e| SalesError::Database(e.to_string()))?;
-    let payment_method = serde_json::from_str(&format!("\"{}\"", payment_method_str)).unwrap_or(PaymentMethod::Cash);
-    let status_str: String = row.try_get("status").map_err(|e| SalesError::Database(e.to_string()))?;
-    let status = serde_json::from_str(&format!("\"{}\"", status_str)).unwrap_or(PaymentStatus::Pending);
+    let payment_method_str: String =
+        row.try_get("payment_method").map_err(|e| SalesError::Database(e.to_string()))?;
+    let payment_method =
+        serde_json::from_str(&format!("\"{}\"", payment_method_str)).unwrap_or(PaymentMethod::Cash);
+    let status_str: String =
+        row.try_get("status").map_err(|e| SalesError::Database(e.to_string()))?;
+    let status =
+        serde_json::from_str(&format!("\"{}\"", status_str)).unwrap_or(PaymentStatus::Pending);
     Ok(Payment {
         id: row.try_get("id").map_err(|e| SalesError::Database(e.to_string()))?,
         tenant_id: row.try_get("tenant_id").map_err(|e| SalesError::Database(e.to_string()))?,
         invoice_id: row.try_get("invoice_id").map_err(|e| SalesError::Database(e.to_string()))?,
         amount: row.try_get("amount").map_err(|e| SalesError::Database(e.to_string()))?,
-        payment_date: row.try_get("payment_date").map_err(|e| SalesError::Database(e.to_string()))?,
+        payment_date: row
+            .try_get("payment_date")
+            .map_err(|e| SalesError::Database(e.to_string()))?,
         payment_method,
         reference: row.try_get("reference").map_err(|e| SalesError::Database(e.to_string()))?,
         status,
@@ -94,10 +122,14 @@ fn row_to_payment(row: &sqlx::postgres::PgRow) -> Result<Payment, SalesError> {
 }
 
 #[derive(Clone)]
-pub struct CustomerRepository { pool: PgPool }
+pub struct CustomerRepository {
+    pool: PgPool,
+}
 
 impl CustomerRepository {
-    pub fn new(pool: PgPool) -> Self { Self { pool } }
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
 
     pub async fn create(&self, customer: &Customer) -> SalesResult<()> {
         sqlx::query(r#"INSERT INTO sales_customers (id, tenant_id, name, code, email, phone, address, credit_limit, payment_terms, is_active) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)"#,
@@ -123,17 +155,25 @@ impl CustomerRepository {
     }
 
     pub async fn delete(&self, id: Uuid, tenant_id: Uuid) -> SalesResult<()> {
-        sqlx::query("DELETE FROM sales_customers WHERE id = $1 AND tenant_id = $2").bind(id).bind(tenant_id)
-            .execute(&self.pool).await.map_err(db_err)?;
+        sqlx::query("DELETE FROM sales_customers WHERE id = $1 AND tenant_id = $2")
+            .bind(id)
+            .bind(tenant_id)
+            .execute(&self.pool)
+            .await
+            .map_err(db_err)?;
         Ok(())
     }
 }
 
 #[derive(Clone)]
-pub struct QuotationRepository { pool: PgPool }
+pub struct QuotationRepository {
+    pool: PgPool,
+}
 
 impl QuotationRepository {
-    pub fn new(pool: PgPool) -> Self { Self { pool } }
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
 
     pub async fn create(&self, quotation: &Quotation) -> SalesResult<()> {
         sqlx::query(r#"INSERT INTO sales_quotations (id, tenant_id, customer_id, quotation_date, valid_until, status, total_amount, currency) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)"#,
@@ -165,10 +205,14 @@ impl QuotationRepository {
 }
 
 #[derive(Clone)]
-pub struct SalesOrderRepository { pool: PgPool }
+pub struct SalesOrderRepository {
+    pool: PgPool,
+}
 
 impl SalesOrderRepository {
-    pub fn new(pool: PgPool) -> Self { Self { pool } }
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
 
     pub async fn create(&self, order: &SalesOrder) -> SalesResult<()> {
         sqlx::query(r#"INSERT INTO sales_orders (id, tenant_id, customer_id, order_date, delivery_date, status, total_amount, currency) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)"#,
@@ -200,10 +244,14 @@ impl SalesOrderRepository {
 }
 
 #[derive(Clone)]
-pub struct InvoiceRepository { pool: PgPool }
+pub struct InvoiceRepository {
+    pool: PgPool,
+}
 
 impl InvoiceRepository {
-    pub fn new(pool: PgPool) -> Self { Self { pool } }
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
 
     pub async fn create(&self, invoice: &Invoice) -> SalesResult<()> {
         sqlx::query(r#"INSERT INTO sales_invoices (id, tenant_id, customer_id, order_id, invoice_date, due_date, status, subtotal, tax_amount, total_amount, currency) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)"#,
@@ -227,18 +275,26 @@ impl InvoiceRepository {
     }
 
     pub async fn update(&self, invoice: &Invoice) -> SalesResult<()> {
-        sqlx::query(r#"UPDATE sales_invoices SET status = $3 WHERE id = $1 AND tenant_id = $2"#,
-        ).bind(invoice.id).bind(invoice.tenant_id).bind(serde_json::to_string(&invoice.status).unwrap().trim_matches('"'))
-        .execute(&self.pool).await.map_err(db_err)?;
+        sqlx::query(r#"UPDATE sales_invoices SET status = $3 WHERE id = $1 AND tenant_id = $2"#)
+            .bind(invoice.id)
+            .bind(invoice.tenant_id)
+            .bind(serde_json::to_string(&invoice.status).unwrap().trim_matches('"'))
+            .execute(&self.pool)
+            .await
+            .map_err(db_err)?;
         Ok(())
     }
 }
 
 #[derive(Clone)]
-pub struct PaymentRepository { pool: PgPool }
+pub struct PaymentRepository {
+    pool: PgPool,
+}
 
 impl PaymentRepository {
-    pub fn new(pool: PgPool) -> Self { Self { pool } }
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
 
     pub async fn create(&self, payment: &Payment) -> SalesResult<()> {
         sqlx::query(r#"INSERT INTO sales_payments (id, tenant_id, invoice_id, amount, payment_date, payment_method, reference, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)"#,

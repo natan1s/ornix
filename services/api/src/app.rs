@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use axum::Router;
 use axum::routing::get;
+use axum::Router;
 use sqlx::PgPool;
 use tower::ServiceBuilder;
 use tower_http::cors::{Any, CorsLayer};
@@ -28,35 +28,20 @@ pub struct AppState {
 pub fn build_app(state: AppState) -> Router {
     // ─── CORS Layer ─────────────────────────────────────────────────────
     let cors_layer = if state.config.cors_enabled {
-        let origins: Vec<_> = state
-            .config
-            .cors_origins
-            .iter()
-            .filter_map(|o| o.parse().ok())
-            .collect();
+        let origins: Vec<_> =
+            state.config.cors_origins.iter().filter_map(|o| o.parse().ok()).collect();
 
         if origins.is_empty() {
-            CorsLayer::new()
-                .allow_origin(Any)
-                .allow_methods(Any)
-                .allow_headers(Any)
+            CorsLayer::new().allow_origin(Any).allow_methods(Any).allow_headers(Any)
         } else {
-            CorsLayer::new()
-                .allow_origin(origins)
-                .allow_methods(Any)
-                .allow_headers(Any)
+            CorsLayer::new().allow_origin(origins).allow_methods(Any).allow_headers(Any)
         }
     } else {
-        CorsLayer::new()
-            .allow_origin(Any)
-            .allow_methods(Any)
-            .allow_headers(Any)
+        CorsLayer::new().allow_origin(Any).allow_methods(Any).allow_headers(Any)
     };
 
     // ─── Health Routes (no auth required) ───────────────────────────────
-    let health_routes = Router::new()
-        .route("/live", get(liveness))
-        .route("/ready", get(readiness));
+    let health_routes = Router::new().route("/live", get(liveness)).route("/ready", get(readiness));
 
     // ─── V1 API Routes (auth required) ─────────────────────────────────
     let v1_routes = Router::new()

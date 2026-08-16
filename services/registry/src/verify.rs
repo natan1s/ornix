@@ -2,13 +2,11 @@ use thiserror::Error;
 
 /// Errors that can occur during artifact verification.
 #[derive(Debug, Error)]
+#[allow(dead_code)]
 pub enum VerifyError {
     /// The checksum does not match.
     #[error("checksum mismatch: expected {expected}, got {actual}")]
-    ChecksumMismatch {
-        expected: String,
-        actual: String,
-    },
+    ChecksumMismatch { expected: String, actual: String },
 
     /// The signature is invalid.
     #[error("signature verification failed: {0}")]
@@ -25,6 +23,7 @@ pub enum VerifyError {
 
 /// Result of verifying an artifact.
 #[derive(Debug)]
+#[allow(dead_code)]
 pub struct VerificationResult {
     /// Whether the checksum was verified.
     pub checksum_valid: bool,
@@ -37,6 +36,7 @@ pub struct VerificationResult {
 /// Verify an artifact's SHA-256 checksum.
 ///
 /// Returns `Ok(())` if the checksum matches, or an error with details.
+#[allow(dead_code)]
 pub fn verify_checksum(data: &[u8], expected_sha256: &str) -> Result<(), VerifyError> {
     let actual = ornix_crypto::hash::sha256(data);
     let actual_hex = hex::encode(actual);
@@ -65,15 +65,16 @@ pub fn verify_checksum(data: &[u8], expected_sha256: &str) -> Result<(), VerifyE
 ///
 /// This uses the `ornix_crypto::sign` module to verify the signature
 /// against the provided public key.
+#[allow(dead_code)]
 pub fn verify_signature(
     data: &[u8],
     signature_hex: &str,
     public_key_hex: &str,
 ) -> Result<(), VerifyError> {
-    let pubkey_bytes = hex::decode(public_key_hex)
-        .map_err(|e| VerifyError::KeyNotAvailable(e.to_string()))?;
-    let sig_bytes = hex::decode(signature_hex)
-        .map_err(|e| VerifyError::SignatureInvalid(e.to_string()))?;
+    let pubkey_bytes =
+        hex::decode(public_key_hex).map_err(|e| VerifyError::KeyNotAvailable(e.to_string()))?;
+    let sig_bytes =
+        hex::decode(signature_hex).map_err(|e| VerifyError::SignatureInvalid(e.to_string()))?;
 
     let verification_key = ornix_crypto::sign::VerificationKey::from_bytes(&pubkey_bytes)
         .map_err(|e| VerifyError::KeyNotAvailable(e.to_string()))?;
@@ -91,6 +92,7 @@ pub fn verify_signature(
 }
 
 /// Perform full artifact verification (checksum + signature).
+#[allow(dead_code)]
 pub fn verify_artifact(
     data: &[u8],
     expected_sha256: &str,

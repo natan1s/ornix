@@ -59,11 +59,6 @@ pub fn propagate_request_id(
 /// Extract a request ID from a map of headers.
 ///
 /// Looks for the `x-request-id` header. If not found, generates a new one.
-pub fn extract_request_id(
-    headers: &std::collections::HashMap<String, String>,
-) -> RequestId {
-    headers
-        .get("x-request-id")
-        .map(|s| RequestId(s.clone()))
-        .unwrap_or_else(generate_request_id)
+pub fn extract_request_id(headers: &std::collections::HashMap<String, String>) -> RequestId {
+    headers.get("x-request-id").map(|s| RequestId(s.clone())).unwrap_or_else(generate_request_id)
 }

@@ -83,7 +83,10 @@ impl Invoice {
     }
 
     pub fn mark_paid(&mut self) -> Result<(), String> {
-        if self.status != InvoiceStatus::Sent && self.status != InvoiceStatus::PartiallyPaid && self.status != InvoiceStatus::Overdue {
+        if self.status != InvoiceStatus::Sent
+            && self.status != InvoiceStatus::PartiallyPaid
+            && self.status != InvoiceStatus::Overdue
+        {
             return Err("Invoice cannot be marked as paid from current status".to_string());
         }
         self.status = InvoiceStatus::Paid;

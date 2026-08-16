@@ -9,6 +9,7 @@ use crate::extractors::AuthMethod;
 /// This is stored in the request extensions so that downstream handlers
 /// and extractors can access it.
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 pub struct AuthIdentity {
     /// The authenticated user's ID.
     pub user_id: Uuid,
@@ -30,8 +31,7 @@ pub fn extract_identity_from_jwt(
     headers: &HeaderMap,
     jwt_config: &JwtConfig,
 ) -> Result<AuthIdentity, AuthMiddlewareError> {
-    let token = extract_bearer_token(headers)
-        .ok_or(AuthMiddlewareError::MissingToken)?;
+    let token = extract_bearer_token(headers).ok_or(AuthMiddlewareError::MissingToken)?;
 
     let claims = validate_token(jwt_config, token)
         .map_err(|e| AuthMiddlewareError::InvalidToken(e.to_string()))?;
@@ -49,15 +49,12 @@ pub fn extract_identity_from_jwt(
 fn extract_bearer_token(headers: &HeaderMap) -> Option<&str> {
     let auth_header = headers.get("authorization")?;
     let value = auth_header.to_str().ok()?;
-    if value.starts_with("Bearer ") {
-        Some(&value[7..])
-    } else {
-        None
-    }
+    value.strip_prefix("Bearer ")
 }
 
 /// Errors that can occur during auth middleware processing.
 #[derive(Debug, thiserror::Error)]
+#[allow(dead_code)]
 pub enum AuthMiddlewareError {
     /// No Authorization header or bearer token found.
     #[error("missing authentication token")]

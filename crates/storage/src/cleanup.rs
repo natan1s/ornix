@@ -14,10 +14,7 @@ pub struct CacheCleanupJob {
 impl CacheCleanupJob {
     /// Create a new cleanup job.
     pub fn new(cache: SharedFileCache, interval_minutes: u32) -> Self {
-        Self {
-            cache,
-            interval_minutes,
-        }
+        Self { cache, interval_minutes }
     }
 
     /// Get the cleanup interval in minutes.

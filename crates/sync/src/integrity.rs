@@ -37,17 +37,8 @@ pub struct OperationSignature {
 
 impl OperationSignature {
     /// Create a new operation signature.
-    pub fn new(
-        operation_id: Uuid,
-        signature_hex: String,
-        public_key_hex: String,
-    ) -> Self {
-        Self {
-            operation_id,
-            signature_hex,
-            public_key_hex,
-            created_at: chrono::Utc::now(),
-        }
+    pub fn new(operation_id: Uuid, signature_hex: String, public_key_hex: String) -> Self {
+        Self { operation_id, signature_hex, public_key_hex, created_at: chrono::Utc::now() }
     }
 }
 
@@ -61,17 +52,13 @@ pub fn sign_operation(
     operation: &SyncOperation,
     signing_key: &ornix_crypto::sign::SigningKey,
 ) -> Result<OperationSignature, IntegrityError> {
-    let payload = serde_json::to_vec(operation)
-        .map_err(|e| IntegrityError::CryptoError(e.to_string()))?;
+    let payload =
+        serde_json::to_vec(operation).map_err(|e| IntegrityError::CryptoError(e.to_string()))?;
 
     let signature = signing_key.sign(&payload);
     let public_key_hex = hex::encode(signing_key.public_key());
 
-    Ok(OperationSignature::new(
-        operation.operation_id,
-        hex::encode(signature),
-        public_key_hex,
-    ))
+    Ok(OperationSignature::new(operation.operation_id, hex::encode(signature), public_key_hex))
 }
 
 /// Verify the signature of a sync operation.
@@ -84,8 +71,8 @@ pub fn verify_operation_signature(
     operation: &SyncOperation,
     signature: &OperationSignature,
 ) -> Result<(), IntegrityError> {
-    let payload = serde_json::to_vec(operation)
-        .map_err(|e| IntegrityError::CryptoError(e.to_string()))?;
+    let payload =
+        serde_json::to_vec(operation).map_err(|e| IntegrityError::CryptoError(e.to_string()))?;
 
     let sig_bytes = hex::decode(&signature.signature_hex)
         .map_err(|e| IntegrityError::InvalidSignature(e.to_string()))?;

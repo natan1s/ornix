@@ -39,11 +39,7 @@ pub async fn register(config: &AgentConfig) -> Result<RegistrationResponse, Regi
         hostname: config.hostname.clone(),
         version: config.agent_version.clone(),
         platform: platform_string(),
-        capabilities: vec![
-            "erp".to_string(),
-            "files".to_string(),
-            "deployments".to_string(),
-        ],
+        capabilities: vec!["erp".to_string(), "files".to_string(), "deployments".to_string()],
     };
 
     tracing::info!(
@@ -89,6 +85,7 @@ pub enum RegistrationError {
 
     /// The control plane is not reachable.
     #[error("control plane unreachable: {0}")]
+    #[allow(dead_code)]
     Unreachable(String),
 }
 

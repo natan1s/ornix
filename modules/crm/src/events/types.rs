@@ -80,14 +80,13 @@ pub struct OpportunityStageChanged {
 }
 
 impl OpportunityStageChanged {
-    pub fn new(opportunity_id: Uuid, tenant_id: Uuid, previous_stage: OpportunityStage, new_stage: OpportunityStage) -> Self {
-        Self {
-            opportunity_id,
-            tenant_id,
-            previous_stage,
-            new_stage,
-            occurred_at: Utc::now(),
-        }
+    pub fn new(
+        opportunity_id: Uuid,
+        tenant_id: Uuid,
+        previous_stage: OpportunityStage,
+        new_stage: OpportunityStage,
+    ) -> Self {
+        Self { opportunity_id, tenant_id, previous_stage, new_stage, occurred_at: Utc::now() }
     }
 }
 

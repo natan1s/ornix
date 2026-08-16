@@ -32,11 +32,7 @@ impl TenantContext {
     }
 
     /// Create a new tenant context for a dedicated-schema tenant.
-    pub fn new_dedicated_schema(
-        tenant_id: Uuid,
-        tenant_slug: String,
-        schema_name: String,
-    ) -> Self {
+    pub fn new_dedicated_schema(tenant_id: Uuid, tenant_slug: String, schema_name: String) -> Self {
         Self {
             tenant_id,
             tenant_slug,

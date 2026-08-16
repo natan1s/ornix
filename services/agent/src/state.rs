@@ -104,8 +104,6 @@ impl AgentState {
 
     /// Get the uptime in seconds.
     pub fn uptime_secs(&self) -> u64 {
-        self.started_at
-            .map(|t| t.elapsed().as_secs())
-            .unwrap_or(0)
+        self.started_at.map(|t| t.elapsed().as_secs()).unwrap_or(0)
     }
 }

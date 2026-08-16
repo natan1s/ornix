@@ -64,6 +64,6 @@ async fn check_database(pool: &PgPool) -> bool {
         Err(e) => {
             tracing::error!(error = %e, "database health check failed");
             false
-        }
+        },
     }
 }

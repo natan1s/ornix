@@ -69,11 +69,7 @@ pub fn register_device(request: DeviceRegistrationRequest) -> AuthResult<DeviceR
     // In production, this would be a signed JWT or X.509 certificate
     let signed_token = format!("dev_{device_id}_{}", Uuid::now_v7());
 
-    Ok(DeviceRegistrationResult {
-        device_id,
-        certificate,
-        signed_token,
-    })
+    Ok(DeviceRegistrationResult { device_id, certificate, signed_token })
 }
 
 /// Verify a device certificate and token.

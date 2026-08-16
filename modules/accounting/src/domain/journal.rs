@@ -31,12 +31,6 @@ pub struct Journal {
 
 impl Journal {
     pub fn new(tenant_id: Uuid, name: String, code: String, journal_type: JournalType) -> Self {
-        Self {
-            id: Uuid::new_v4(),
-            tenant_id,
-            name,
-            code,
-            journal_type,
-        }
+        Self { id: Uuid::new_v4(), tenant_id, name, code, journal_type }
     }
 }

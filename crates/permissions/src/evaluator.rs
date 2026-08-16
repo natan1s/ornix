@@ -38,10 +38,7 @@ pub struct RbacEvaluator {
 impl RbacEvaluator {
     /// Create a new RBAC evaluator with the given model.
     pub fn new(model: RbacModel) -> Self {
-        Self {
-            model,
-            cache: PermissionCache::new(),
-        }
+        Self { model, cache: PermissionCache::new() }
     }
 
     /// Load the evaluator from the cache, or build from the model.
@@ -59,29 +56,14 @@ impl RbacEvaluator {
                 continue;
             }
 
-            if let Some(role) = self
-                .model
-                .roles
-                .iter()
-                .find(|r| r.id == assignment.role_id)
-            {
+            if let Some(role) = self.model.roles.iter().find(|r| r.id == assignment.role_id) {
                 // System admin gets all permissions
                 if role.name == SYSTEM_ROLE_ADMIN {
-                    return self
-                        .model
-                        .permissions
-                        .iter()
-                        .map(|p| p.name.clone())
-                        .collect();
+                    return self.model.permissions.iter().map(|p| p.name.clone()).collect();
                 }
 
                 for perm_id in &role.permission_ids {
-                    if let Some(perm) = self
-                        .model
-                        .permissions
-                        .iter()
-                        .find(|p| &p.id == perm_id)
-                    {
+                    if let Some(perm) = self.model.permissions.iter().find(|p| &p.id == perm_id) {
                         permissions.push(perm.name.clone());
                     }
                 }
@@ -98,11 +80,7 @@ impl RbacEvaluator {
             .iter()
             .filter(|a| a.user_id == user_id)
             .filter_map(|a| {
-                self.model
-                    .roles
-                    .iter()
-                    .find(|r| r.id == a.role_id)
-                    .map(|r| r.name.clone())
+                self.model.roles.iter().find(|r| r.id == a.role_id).map(|r| r.name.clone())
             })
             .collect()
     }
@@ -140,17 +118,10 @@ impl PermissionEvaluator for RbacEvaluator {
             .iter()
             .any(|p| p == &check.permission || permission_matches(p, &check.permission));
 
-        let reason = if allowed {
-            DecisionReason::Granted
-        } else {
-            DecisionReason::NoMatchingPermission
-        };
+        let reason =
+            if allowed { DecisionReason::Granted } else { DecisionReason::NoMatchingPermission };
 
-        Ok(PermissionCheckResult {
-            allowed,
-            reason,
-            matching_roles: roles,
-        })
+        Ok(PermissionCheckResult { allowed, reason, matching_roles: roles })
     }
 
     fn is_system_admin(&self, user_id: Uuid, _tenant_id: Uuid) -> PermissionResult<bool> {
@@ -174,8 +145,5 @@ fn permission_matches(pattern: &str, permission: &str) -> bool {
         return false;
     }
 
-    pattern_parts
-        .iter()
-        .zip(perm_parts.iter())
-        .all(|(p, q)| p == q || *p == "*")
+    pattern_parts.iter().zip(perm_parts.iter()).all(|(p, q)| p == q || *p == "*")
 }

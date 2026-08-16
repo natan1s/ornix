@@ -1,4 +1,4 @@
-use ornix_domain::role::{Role, CreateRoleInput, UpdateRoleInput};
+use ornix_domain::role::{CreateRoleInput, Role, UpdateRoleInput};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -86,7 +86,9 @@ impl RoleRepository {
         .fetch_one(&self.pool)
         .await
         .map_err(|e| match e {
-            sqlx::Error::RowNotFound => RepositoryError::NotFound(format!("Role {id} (or system role cannot be modified)")),
+            sqlx::Error::RowNotFound => {
+                RepositoryError::NotFound(format!("Role {id} (or system role cannot be modified)"))
+            },
             other => RepositoryError::Database(other),
         })?;
         Ok(role)

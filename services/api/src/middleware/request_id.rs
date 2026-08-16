@@ -25,8 +25,7 @@ pub async fn request_id_middleware(mut req: Request, next: Next) -> Response {
     tracing::debug!(request_id = %request_id, "request started");
 
     // Store the request ID in extensions.
-    req.extensions_mut()
-        .insert(crate::extractors::RequestId(request_id.clone()));
+    req.extensions_mut().insert(crate::extractors::RequestId(request_id.clone()));
 
     // Ensure the request ID is in the request headers.
     if req.headers().get(REQUEST_ID_HEADER).is_none() {
@@ -40,9 +39,7 @@ pub async fn request_id_middleware(mut req: Request, next: Next) -> Response {
 
     // Propagate the request ID to the response headers.
     if let Ok(header_value) = HeaderValue::from_str(&request_id) {
-        response
-            .headers_mut()
-            .insert(REQUEST_ID_HEADER, header_value);
+        response.headers_mut().insert(REQUEST_ID_HEADER, header_value);
     }
 
     tracing::debug!(request_id = %request_id, "request completed");

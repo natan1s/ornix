@@ -12,11 +12,13 @@ pub trait Job: Send + Sync {
     fn name(&self) -> &str;
 
     /// Execute the job.
+    #[allow(dead_code)]
     async fn execute(&self, payload: &[u8]) -> JobResult;
 }
 
 /// Result of a job execution.
 #[derive(Debug)]
+#[allow(dead_code)]
 pub enum JobResult {
     /// The job completed successfully.
     Ok,
@@ -33,6 +35,7 @@ pub enum JobResult {
 
 /// A job descriptor read from the outbox queue.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[allow(dead_code)]
 pub struct JobDescriptor {
     /// The unique job ID.
     pub id: Uuid,

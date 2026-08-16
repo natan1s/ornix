@@ -2,13 +2,11 @@ use thiserror::Error;
 
 /// Errors that can occur during artifact verification.
 #[derive(Debug, Error)]
+#[allow(dead_code)]
 pub enum VerifyError {
     /// The checksum does not match.
     #[error("checksum mismatch: expected {expected}, got {actual}")]
-    ChecksumMismatch {
-        expected: String,
-        actual: String,
-    },
+    ChecksumMismatch { expected: String, actual: String },
 
     /// The signature is invalid.
     #[error("signature verification failed: {0}")]
@@ -24,6 +22,7 @@ pub enum VerifyError {
 /// This performs the same verification as the registry's verify module,
 /// but on the agent side. The agent must independently verify all
 /// artifacts before deploying them to prevent supply-chain attacks.
+#[allow(dead_code)]
 pub fn verify_artifact(
     data: &[u8],
     expected_sha256: &str,
@@ -49,10 +48,10 @@ pub fn verify_artifact(
     tracing::debug!("artifact checksum verified");
 
     // Step 2: Verify Ed25519 signature.
-    let pubkey_bytes = hex::decode(public_key_hex)
-        .map_err(|e| VerifyError::KeyNotAvailable(e.to_string()))?;
-    let sig_bytes = hex::decode(signature_hex)
-        .map_err(|e| VerifyError::SignatureInvalid(e.to_string()))?;
+    let pubkey_bytes =
+        hex::decode(public_key_hex).map_err(|e| VerifyError::KeyNotAvailable(e.to_string()))?;
+    let sig_bytes =
+        hex::decode(signature_hex).map_err(|e| VerifyError::SignatureInvalid(e.to_string()))?;
 
     let verification_key = ornix_crypto::sign::VerificationKey::from_bytes(&pubkey_bytes)
         .map_err(|e| VerifyError::KeyNotAvailable(e.to_string()))?;

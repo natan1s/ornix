@@ -4,10 +4,10 @@ mod runner;
 
 use config::WorkerConfig;
 use jobs::email::EmailJob;
-use jobs::outbox::OutboxPublisherJob;
 use jobs::outbox::poll_outbox;
+use jobs::outbox::OutboxPublisherJob;
 use ornix_config::loader::load_config;
-use ornix_observability::tracing_setup::{TracingConfig, init_tracing};
+use ornix_observability::tracing_setup::{init_tracing, TracingConfig};
 use runner::JobRunner;
 
 /// Entry point for the Ornix Worker service.
@@ -55,10 +55,7 @@ async fn main() -> anyhow::Result<()> {
     runner.register(OutboxPublisherJob::new(service_config.clone()));
     runner.register(EmailJob);
 
-    tracing::info!(
-        handlers = runner.handler_count(),
-        "job handlers registered"
-    );
+    tracing::info!(handlers = runner.handler_count(), "job handlers registered");
 
     // ── 5. Start Job Loop ──────────────────────────────────────────────
     tracing::info!(
@@ -83,9 +80,7 @@ async fn main() -> anyhow::Result<()> {
     });
 
     // ── 6. Wait for Shutdown ───────────────────────────────────────────
-    tokio::signal::ctrl_c()
-        .await
-        .expect("failed to install CTRL+C handler");
+    tokio::signal::ctrl_c().await.expect("failed to install CTRL+C handler");
 
     tracing::info!("received shutdown signal, stopping worker");
     outbox_handle.abort();

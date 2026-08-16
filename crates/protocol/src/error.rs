@@ -14,11 +14,7 @@ pub struct ApiError {
 impl ApiError {
     /// Create a new API error.
     pub fn new(code: ErrorCode, message: impl Into<String>) -> Self {
-        Self {
-            code,
-            message: message.into(),
-            details: None,
-        }
+        Self { code, message: message.into(), details: None }
     }
 
     /// Add additional details to the error.
@@ -144,11 +140,7 @@ pub struct ErrorBody {
 impl ErrorBody {
     /// Create a new error body.
     pub fn new(code: ErrorCode, message: impl Into<String>) -> Self {
-        Self {
-            code,
-            message: message.into(),
-            details: None,
-        }
+        Self { code, message: message.into(), details: None }
     }
 
     /// Create a not found error.
@@ -173,10 +165,7 @@ impl ErrorBody {
 
     /// Create a tenant isolation violation error.
     pub fn tenant_isolation_violation() -> Self {
-        Self::new(
-            ErrorCode::TenantIsolationViolation,
-            "tenant isolation violation",
-        )
+        Self::new(ErrorCode::TenantIsolationViolation, "tenant isolation violation")
     }
 
     /// Create a file too large error.
@@ -195,10 +184,6 @@ impl ErrorBody {
 
 impl From<ApiError> for ErrorBody {
     fn from(err: ApiError) -> Self {
-        Self {
-            code: err.code,
-            message: err.message,
-            details: err.details,
-        }
+        Self { code: err.code, message: err.message, details: err.details }
     }
 }

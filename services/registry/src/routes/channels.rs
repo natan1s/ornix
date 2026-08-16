@@ -1,7 +1,7 @@
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
-use axum::{Json, Router, routing::get};
+use axum::{routing::get, Json, Router};
 use serde::{Deserialize, Serialize};
 
 use crate::state::AppState;
@@ -27,14 +27,14 @@ pub struct ChannelResponse {
 #[derive(Debug, Deserialize)]
 pub struct CreateChannelRequest {
     pub name: String,
+    #[allow(dead_code)]
     pub description: String,
+    #[allow(dead_code)]
     pub auto_update: Option<bool>,
 }
 
 /// List all release channels.
-async fn list_channels(
-    State(_state): State<AppState>,
-) -> impl IntoResponse {
+async fn list_channels(State(_state): State<AppState>) -> impl IntoResponse {
     // TODO: Implement channel listing.
     let channels: Vec<ChannelResponse> = vec![];
     Json(channels)

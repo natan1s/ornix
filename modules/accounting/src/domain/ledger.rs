@@ -16,6 +16,7 @@ pub struct LedgerEntry {
 }
 
 impl LedgerEntry {
+    #[allow(clippy::too_many_arguments)]
     pub fn from_journal_line(
         tenant_id: Uuid,
         account_id: Uuid,

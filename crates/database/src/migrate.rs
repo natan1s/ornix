@@ -1,5 +1,5 @@
-use sqlx::postgres::PgPool;
 use sqlx::migrate::Migrator;
+use sqlx::postgres::PgPool;
 use std::path::Path;
 
 /// Path to the migrations directory relative to the project root.

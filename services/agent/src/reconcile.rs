@@ -5,6 +5,7 @@ use crate::state::AgentState;
 
 /// The desired state of the node, as reported by the control plane.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[allow(dead_code)]
 pub struct DesiredState {
     /// The target version to deploy.
     pub target_version: String,
@@ -18,6 +19,7 @@ pub struct DesiredState {
 
 /// The actual state of the node.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[allow(dead_code)]
 pub struct ActualState {
     /// The currently running version.
     pub current_version: String,
@@ -29,23 +31,18 @@ pub struct ActualState {
 
 /// A reconciliation action that needs to be taken.
 #[derive(Debug)]
+#[allow(dead_code)]
 pub enum ReconcileAction {
     /// No action needed — the node is in sync.
     Noop,
     /// A new version needs to be deployed.
-    DeployVersion {
-        target: String,
-        channel: String,
-    },
+    DeployVersion { target: String, channel: String },
     /// A module needs to be enabled.
     EnableModule(String),
     /// A module needs to be disabled.
     DisableModule(String),
     /// A feature flag needs to be toggled.
-    ToggleFeatureFlag {
-        key: String,
-        enabled: bool,
-    },
+    ToggleFeatureFlag { key: String, enabled: bool },
 }
 
 /// Run the reconciliation loop.
@@ -95,6 +92,7 @@ pub async fn reconcile(
 
 /// Errors that can occur during reconciliation.
 #[derive(Debug, thiserror::Error)]
+#[allow(dead_code)]
 pub enum ReconcileError {
     /// Failed to fetch the desired state.
     #[error("failed to fetch desired state: {0}")]

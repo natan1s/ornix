@@ -24,15 +24,14 @@ pub struct Location {
 }
 
 impl Location {
-    pub fn new(tenant_id: Uuid, warehouse_id: Uuid, code: String, name: String, location_type: LocationType) -> Self {
-        Self {
-            id: Uuid::new_v4(),
-            tenant_id,
-            warehouse_id,
-            code,
-            name,
-            location_type,
-        }
+    pub fn new(
+        tenant_id: Uuid,
+        warehouse_id: Uuid,
+        code: String,
+        name: String,
+        location_type: LocationType,
+    ) -> Self {
+        Self { id: Uuid::new_v4(), tenant_id, warehouse_id, code, name, location_type }
     }
 
     pub fn is_receiving(&self) -> bool {

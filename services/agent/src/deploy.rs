@@ -15,6 +15,7 @@ use crate::state::AgentState;
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[allow(dead_code)]
 pub enum DeploymentState {
     /// No deployment in progress.
     Idle,
@@ -36,6 +37,7 @@ pub enum DeploymentState {
 
 /// A deployment descriptor.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[allow(dead_code)]
 pub struct Deployment {
     /// Unique deployment ID.
     pub id: Uuid,
@@ -53,6 +55,7 @@ pub struct Deployment {
 
 impl Deployment {
     /// Create a new deployment for the given target version.
+    #[allow(dead_code)]
     pub fn new(target_version: String) -> Self {
         Self {
             id: Uuid::now_v7(),
@@ -65,6 +68,7 @@ impl Deployment {
     }
 
     /// Advance the deployment to the next state.
+    #[allow(dead_code)]
     pub fn advance(&mut self) -> Result<(), DeployError> {
         let next = match self.state {
             DeploymentState::Idle => DeploymentState::Downloading,
@@ -74,9 +78,11 @@ impl Deployment {
             DeploymentState::Swapping => DeploymentState::Running,
             DeploymentState::Running => return Ok(()), // terminal state
             DeploymentState::RollingBack => DeploymentState::Idle,
-            DeploymentState::Failed => return Err(DeployError::InvalidTransition(
-                "cannot advance from failed state".to_string(),
-            )),
+            DeploymentState::Failed => {
+                return Err(DeployError::InvalidTransition(
+                    "cannot advance from failed state".to_string(),
+                ))
+            },
         };
 
         tracing::info!(
@@ -91,6 +97,7 @@ impl Deployment {
     }
 
     /// Mark the deployment as failed.
+    #[allow(dead_code)]
     pub fn fail(&mut self, error: String) {
         tracing::error!(
             deployment_id = %self.id,
@@ -103,6 +110,7 @@ impl Deployment {
     }
 
     /// Start a rollback.
+    #[allow(dead_code)]
     pub fn rollback(&mut self) {
         tracing::warn!(
             deployment_id = %self.id,
@@ -114,6 +122,7 @@ impl Deployment {
 
 /// Errors that can occur during deployment.
 #[derive(Debug, thiserror::Error)]
+#[allow(dead_code)]
 pub enum DeployError {
     /// An invalid state transition was attempted.
     #[error("invalid state transition: {0}")]
@@ -141,6 +150,7 @@ pub enum DeployError {
 /// This is the main entry point for deploying a new version. It
 /// drives the deployment through each state, handling errors
 /// and triggering rollbacks if necessary.
+#[allow(dead_code)]
 pub async fn execute_deployment(
     deployment: &mut Deployment,
     _config: &crate::config::AgentConfig,

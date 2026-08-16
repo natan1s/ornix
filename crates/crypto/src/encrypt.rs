@@ -41,13 +41,11 @@ pub struct EncryptedData {
 /// Returns the `EncryptedData` containing the nonce and ciphertext.
 pub fn encrypt(key: &[u8], plaintext: &[u8]) -> Result<EncryptedData, EncryptError> {
     if key.len() != 32 {
-        return Err(EncryptError::InvalidKey(
-            "AES-256-GCM requires a 32-byte key".into(),
-        ));
+        return Err(EncryptError::InvalidKey("AES-256-GCM requires a 32-byte key".into()));
     }
 
-    let unbound_key = UnboundKey::new(&AES_256_GCM, key)
-        .map_err(|e| EncryptError::InvalidKey(e.to_string()))?;
+    let unbound_key =
+        UnboundKey::new(&AES_256_GCM, key).map_err(|e| EncryptError::InvalidKey(e.to_string()))?;
     let less_safe_key = LessSafeKey::new(unbound_key);
 
     let nonce_bytes: [u8; 12] = ring::rand::generate(&ring::rand::SystemRandom::new())
@@ -63,10 +61,7 @@ pub fn encrypt(key: &[u8], plaintext: &[u8]) -> Result<EncryptedData, EncryptErr
     // Append the authentication tag to the ciphertext.
     in_out.extend_from_slice(tag.as_ref());
 
-    Ok(EncryptedData {
-        nonce: nonce_bytes.to_vec(),
-        ciphertext: in_out,
-    })
+    Ok(EncryptedData { nonce: nonce_bytes.to_vec(), ciphertext: in_out })
 }
 
 /// Decrypt `encrypted_data` using AES-256-GCM with the given 32-byte key.
@@ -74,19 +69,15 @@ pub fn encrypt(key: &[u8], plaintext: &[u8]) -> Result<EncryptedData, EncryptErr
 /// Returns the decrypted plaintext bytes.
 pub fn decrypt(key: &[u8], encrypted_data: &EncryptedData) -> Result<Vec<u8>, EncryptError> {
     if key.len() != 32 {
-        return Err(EncryptError::InvalidKey(
-            "AES-256-GCM requires a 32-byte key".into(),
-        ));
+        return Err(EncryptError::InvalidKey("AES-256-GCM requires a 32-byte key".into()));
     }
 
     if encrypted_data.nonce.len() != 12 {
-        return Err(EncryptError::NonceError(
-            "Nonce must be exactly 12 bytes".into(),
-        ));
+        return Err(EncryptError::NonceError("Nonce must be exactly 12 bytes".into()));
     }
 
-    let unbound_key = UnboundKey::new(&AES_256_GCM, key)
-        .map_err(|e| EncryptError::InvalidKey(e.to_string()))?;
+    let unbound_key =
+        UnboundKey::new(&AES_256_GCM, key).map_err(|e| EncryptError::InvalidKey(e.to_string()))?;
     let less_safe_key = LessSafeKey::new(unbound_key);
 
     let nonce_bytes: [u8; 12] = encrypted_data

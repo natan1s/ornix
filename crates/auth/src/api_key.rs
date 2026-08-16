@@ -13,9 +13,7 @@ pub struct ApiKeyAuth {
 impl ApiKeyAuth {
     /// Create a new API key authenticator.
     pub fn new() -> Self {
-        Self {
-            header_name: "X-API-Key".to_string(),
-        }
+        Self { header_name: "X-API-Key".to_string() }
     }
 
     /// Validate an API key string.
@@ -28,9 +26,7 @@ impl ApiKeyAuth {
             return Err(AuthError::ApiKeyInvalid);
         }
 
-        let tenant_id = parts[1]
-            .parse::<Uuid>()
-            .map_err(|_| AuthError::ApiKeyInvalid)?;
+        let tenant_id = parts[1].parse::<Uuid>().map_err(|_| AuthError::ApiKeyInvalid)?;
 
         let secret = parts[2];
         if secret.len() < 32 {
@@ -39,11 +35,7 @@ impl ApiKeyAuth {
 
         // In production, this would look up the key in the database
         // and verify the hash. This is a structural stub.
-        Ok(ApiKeyInfo {
-            tenant_id,
-            key_prefix: format!("ornix_{}_", parts[1]),
-            is_valid: true,
-        })
+        Ok(ApiKeyInfo { tenant_id, key_prefix: format!("ornix_{}_", parts[1]), is_valid: true })
     }
 
     /// Generate a new API key for a tenant.
@@ -52,11 +44,7 @@ impl ApiKeyAuth {
         let secret = Self::generate_secret();
         let full_key = format!("ornix_{tenant_id}_{secret}");
 
-        ApiKeyResult {
-            full_key,
-            key_prefix: format!("ornix_{tenant_id}_"),
-            tenant_id,
-        }
+        ApiKeyResult { full_key, key_prefix: format!("ornix_{tenant_id}_"), tenant_id }
     }
 
     fn generate_secret() -> String {

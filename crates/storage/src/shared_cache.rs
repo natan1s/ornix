@@ -84,11 +84,7 @@ pub struct SharedFileCache {
 impl SharedFileCache {
     /// Create a new shared file cache.
     pub fn new(cache_dir: PathBuf, max_size_bytes: u64, grace_period_hours: u32) -> Self {
-        Self {
-            cache_dir,
-            max_size_bytes,
-            grace_period_hours,
-        }
+        Self { cache_dir, max_size_bytes, grace_period_hours }
     }
 
     /// Cache a file, writing it to disk.

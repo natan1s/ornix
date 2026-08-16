@@ -16,14 +16,7 @@ pub struct Warehouse {
 
 impl Warehouse {
     pub fn new(tenant_id: Uuid, name: String, code: String) -> Self {
-        Self {
-            id: Uuid::new_v4(),
-            tenant_id,
-            name,
-            code,
-            address: None,
-            is_active: true,
-        }
+        Self { id: Uuid::new_v4(), tenant_id, name, code, address: None, is_active: true }
     }
 
     pub fn with_address(mut self, address: String) -> Self {

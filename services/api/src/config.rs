@@ -15,10 +15,13 @@ pub struct ApiServiceConfig {
     /// Allowed CORS origins.
     pub cors_origins: Vec<String>,
     /// The JWT secret for token validation.
+    #[allow(dead_code)]
     pub jwt_secret: String,
     /// The JWT issuer.
+    #[allow(dead_code)]
     pub jwt_issuer: String,
     /// The JWT audience.
+    #[allow(dead_code)]
     pub jwt_audience: String,
     /// Database connection URL.
     pub database_url: String,
@@ -33,6 +36,7 @@ pub struct ApiServiceConfig {
     /// The service name for observability.
     pub service_name: String,
     /// Maximum request body size in bytes.
+    #[allow(dead_code)]
     pub max_body_size: u64,
 }
 

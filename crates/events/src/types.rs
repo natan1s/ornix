@@ -52,110 +52,46 @@ impl EventMetadata {
 #[serde(tag = "type", content = "data")]
 pub enum DomainEvent {
     // ── User & Auth ──
-    UserCreated {
-        user_id: Uuid,
-        email: String,
-        display_name: String,
-    },
-    UserUpdated {
-        user_id: Uuid,
-        changes: serde_json::Value,
-    },
-    UserDeactivated {
-        user_id: Uuid,
-    },
+    UserCreated { user_id: Uuid, email: String, display_name: String },
+    UserUpdated { user_id: Uuid, changes: serde_json::Value },
+    UserDeactivated { user_id: Uuid },
 
     // ── Tenant ──
-    TenantCreated {
-        name: String,
-        slug: String,
-    },
-    TenantSuspended {
-        reason: String,
-    },
+    TenantCreated { name: String, slug: String },
+    TenantSuspended { reason: String },
     TenantReactivated {},
 
     // ── ERP: Invoice ──
-    InvoiceCreated {
-        invoice_id: Uuid,
-        amount_cents: i64,
-        currency: String,
-    },
-    InvoicePaid {
-        invoice_id: Uuid,
-        paid_at: chrono::DateTime<chrono::Utc>,
-    },
+    InvoiceCreated { invoice_id: Uuid, amount_cents: i64, currency: String },
+    InvoicePaid { invoice_id: Uuid, paid_at: chrono::DateTime<chrono::Utc> },
 
     // ── ERP: Order ──
-    OrderConfirmed {
-        order_id: Uuid,
-        total_cents: i64,
-    },
-    OrderShipped {
-        order_id: Uuid,
-        tracking_number: String,
-    },
+    OrderConfirmed { order_id: Uuid, total_cents: i64 },
+    OrderShipped { order_id: Uuid, tracking_number: String },
 
     // ── ERP: Stock ──
-    StockAdjusted {
-        product_id: Uuid,
-        warehouse_id: Uuid,
-        quantity_delta: i64,
-        reason: String,
-    },
+    StockAdjusted { product_id: Uuid, warehouse_id: Uuid, quantity_delta: i64, reason: String },
 
     // ── File Sharing ──
-    FileShared {
-        file_id: Uuid,
-        shared_with_user_id: Uuid,
-    },
-    FileDownloaded {
-        file_id: Uuid,
-        downloaded_by: Uuid,
-    },
-    FileDeleted {
-        file_id: Uuid,
-    },
+    FileShared { file_id: Uuid, shared_with_user_id: Uuid },
+    FileDownloaded { file_id: Uuid, downloaded_by: Uuid },
+    FileDeleted { file_id: Uuid },
 
     // ── Deployment ──
-    DeploymentStarted {
-        deployment_id: Uuid,
-        target_version: String,
-        channel: String,
-    },
-    DeploymentCompleted {
-        deployment_id: Uuid,
-        success: bool,
-    },
+    DeploymentStarted { deployment_id: Uuid, target_version: String, channel: String },
+    DeploymentCompleted { deployment_id: Uuid, success: bool },
 
     // ── Agent ──
-    AgentRegistered {
-        agent_id: Uuid,
-        hostname: String,
-        version: String,
-    },
-    AgentHeartbeat {
-        agent_id: Uuid,
-        status: String,
-    },
+    AgentRegistered { agent_id: Uuid, hostname: String, version: String },
+    AgentHeartbeat { agent_id: Uuid, status: String },
 
     // ── Module ──
-    ModuleEnabled {
-        module_id: String,
-    },
-    ModuleDisabled {
-        module_id: String,
-    },
+    ModuleEnabled { module_id: String },
+    ModuleDisabled { module_id: String },
 
     // ── Role & Permission ──
-    RoleAssigned {
-        user_id: Uuid,
-        role_id: Uuid,
-    },
-    PermissionGranted {
-        user_id: Uuid,
-        permission: String,
-    },
+    RoleAssigned { user_id: Uuid, role_id: Uuid },
+    PermissionGranted { user_id: Uuid, permission: String },
 }
 
 impl DomainEvent {
@@ -204,7 +140,7 @@ impl DomainEvent {
             | DomainEvent::FileDeleted { .. } => "file",
             DomainEvent::DeploymentStarted { .. } | DomainEvent::DeploymentCompleted { .. } => {
                 "deployment"
-            }
+            },
             DomainEvent::AgentRegistered { .. } | DomainEvent::AgentHeartbeat { .. } => "agent",
             DomainEvent::ModuleEnabled { .. } | DomainEvent::ModuleDisabled { .. } => "module",
             DomainEvent::RoleAssigned { .. } | DomainEvent::PermissionGranted { .. } => "rbac",

@@ -6,6 +6,7 @@ use crate::config::ControlPlaneConfig;
 
 /// Shared application state for the control plane service.
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 pub struct AppState {
     /// Database connection pool.
     pub db_pool: PgPool,

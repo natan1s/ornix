@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::sign::{SigningKey, VerificationKey, SignError};
+use crate::sign::{SignError, SigningKey, VerificationKey};
 
 /// A cryptographic key pair (Ed25519) associated with a principal.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -36,8 +36,8 @@ impl KeyPair {
 
     /// Get the verification key for this key pair.
     pub fn verification_key(&self) -> Result<VerificationKey, SignError> {
-        let bytes = hex::decode(&self.public_key_hex)
-            .map_err(|e| SignError::InvalidKey(e.to_string()))?;
+        let bytes =
+            hex::decode(&self.public_key_hex).map_err(|e| SignError::InvalidKey(e.to_string()))?;
         VerificationKey::from_bytes(&bytes)
     }
 }

@@ -6,7 +6,7 @@ use futures::FutureExt;
 use jobs::cleanup::CleanupJob;
 use jobs::{ScheduledJob, ScheduledJobResult};
 use ornix_config::loader::load_config;
-use ornix_observability::tracing_setup::{TracingConfig, init_tracing};
+use ornix_observability::tracing_setup::{init_tracing, TracingConfig};
 
 /// Entry point for the Ornix Scheduler service.
 ///
@@ -59,7 +59,8 @@ async fn main() -> anyhow::Result<()> {
     let mut intervals: Vec<tokio::time::Interval> = jobs
         .iter()
         .map(|job| {
-            let mut interval = tokio::time::interval(std::time::Duration::from_secs(job.interval_secs()));
+            let mut interval =
+                tokio::time::interval(std::time::Duration::from_secs(job.interval_secs()));
             // Consume the first immediate tick for jobs that don't run on startup
             if !job.run_on_startup() {
                 interval.tick().now_or_never();
@@ -77,13 +78,13 @@ async fn main() -> anyhow::Result<()> {
             match job.execute().await {
                 ScheduledJobResult::Ok => {
                     tracing::info!(job = job.name(), "startup job completed");
-                }
+                },
                 ScheduledJobResult::Warning(msg) => {
                     tracing::warn!(job = job.name(), msg = %msg, "startup job completed with warning");
-                }
+                },
                 ScheduledJobResult::Failed(msg) => {
                     tracing::error!(job = job.name(), msg = %msg, "startup job failed");
-                }
+                },
             }
             intervals[i].tick().await; // consume the first tick
         }

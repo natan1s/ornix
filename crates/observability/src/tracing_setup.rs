@@ -56,8 +56,8 @@ pub fn init_tracing(config: &TracingConfig) -> Result<(), TracingError> {
         return Ok(());
     }
 
-    let env_filter = EnvFilter::try_from_default_env()
-        .unwrap_or_else(|_| EnvFilter::new(&config.log_level));
+    let env_filter =
+        EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new(&config.log_level));
 
     let subscriber = tracing_subscriber::fmt()
         .with_env_filter(env_filter)
@@ -93,10 +93,7 @@ pub fn init_tracing_with_otlp(config: &TracingConfig) -> Result<(), TracingError
         return Ok(());
     }
 
-    let _endpoint = config
-        .otlp_endpoint
-        .as_ref()
-        .ok_or(TracingError::OtlpEndpointNotConfigured)?;
+    let _endpoint = config.otlp_endpoint.as_ref().ok_or(TracingError::OtlpEndpointNotConfigured)?;
 
     // Full OTLP initialization requires:
     //   - `opentelemetry_sdk` with the `rt-tokio` feature

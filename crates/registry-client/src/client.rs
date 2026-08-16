@@ -134,11 +134,7 @@ impl RegistryClient {
     pub async fn get_release(&self, version: &str) -> Result<ReleaseInfo, RegistryError> {
         let url = format!("{}/api/v1/releases/{}", self.config.base_url, version);
         let response = self.http.get(&url).send().await.map_err(|e| {
-            if e.is_connect() {
-                RegistryError::NetworkError(e.to_string())
-            } else {
-                RegistryError::NetworkError(e.to_string())
-            }
+            RegistryError::NetworkError(e.to_string())
         })?;
 
         match response.status().as_u16() {
@@ -179,10 +175,7 @@ impl RegistryClient {
     }
 
     /// Download an artifact's raw bytes.
-    pub async fn download_artifact(
-        &self,
-        download_url: &str,
-    ) -> Result<Vec<u8>, RegistryError> {
+    pub async fn download_artifact(&self, download_url: &str) -> Result<Vec<u8>, RegistryError> {
         let response = self
             .http
             .get(download_url)
@@ -236,14 +229,8 @@ impl RegistryClient {
     }
 
     /// Get the full release manifest (release + all artifacts).
-    pub async fn get_manifest(
-        &self,
-        version: &str,
-    ) -> Result<ReleaseManifestInfo, RegistryError> {
-        let url = format!(
-            "{}/api/v1/releases/{}/manifest",
-            self.config.base_url, version
-        );
+    pub async fn get_manifest(&self, version: &str) -> Result<ReleaseManifestInfo, RegistryError> {
+        let url = format!("{}/api/v1/releases/{}/manifest", self.config.base_url, version);
         let response = self
             .http
             .get(&url)

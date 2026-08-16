@@ -37,10 +37,7 @@ impl PermissionCache {
 
     /// Create a cache with a custom TTL.
     pub fn with_ttl(ttl_secs: u64) -> Self {
-        Self {
-            cache: HashMap::new(),
-            ttl_secs,
-        }
+        Self { cache: HashMap::new(), ttl_secs }
     }
 
     /// Get the user's permissions from the cache.
@@ -92,11 +89,7 @@ impl PermissionCache {
     ) {
         self.cache.insert(
             user_id,
-            UserPermissionCache {
-                permissions,
-                cached_at: std::time::Instant::now(),
-                roles,
-            },
+            UserPermissionCache { permissions, cached_at: std::time::Instant::now(), roles },
         );
     }
 
@@ -117,8 +110,7 @@ impl PermissionCache {
     ///
     /// This should be called when a role's permissions are modified.
     pub fn invalidate_role(&mut self, role_name: &str) {
-        self.cache
-            .retain(|_, entry| !entry.roles.iter().any(|r| r == role_name));
+        self.cache.retain(|_, entry| !entry.roles.iter().any(|r| r == role_name));
     }
 
     /// Get the number of cached entries.

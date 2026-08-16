@@ -10,7 +10,7 @@ use std::sync::Arc;
 use app::build_app;
 use config::RegistryConfig;
 use ornix_config::loader::load_config;
-use ornix_observability::tracing_setup::{TracingConfig, init_tracing};
+use ornix_observability::tracing_setup::{init_tracing, TracingConfig};
 use state::AppState;
 use storage::ArtifactStorage;
 
@@ -68,11 +68,7 @@ async fn main() -> anyhow::Result<()> {
     );
 
     // ── 5. Build Application ───────────────────────────────────────────
-    let state = AppState {
-        db_pool,
-        config: Arc::new(service_config.clone()),
-        storage,
-    };
+    let state = AppState { db_pool, config: Arc::new(service_config.clone()), storage };
 
     let app = build_app(state);
 
@@ -82,9 +78,7 @@ async fn main() -> anyhow::Result<()> {
     tracing::info!(addr = %listen_addr, "Registry listening");
 
     // ── 6. Serve with Graceful Shutdown ────────────────────────────────
-    axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown_signal())
-        .await?;
+    axum::serve(listener, app).with_graceful_shutdown(shutdown_signal()).await?;
 
     tracing::info!("Registry shut down gracefully");
     Ok(())
@@ -92,8 +86,6 @@ async fn main() -> anyhow::Result<()> {
 
 /// Wait for a shutdown signal.
 async fn shutdown_signal() {
-    tokio::signal::ctrl_c()
-        .await
-        .expect("failed to install CTRL+C handler");
+    tokio::signal::ctrl_c().await.expect("failed to install CTRL+C handler");
     tracing::info!("received shutdown signal");
 }

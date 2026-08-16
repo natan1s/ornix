@@ -62,11 +62,7 @@ impl EventBus {
     /// Create a new `EventBus` from an existing NATS client.
     pub fn new(client: Client, subject_prefix: Option<String>) -> Self {
         let (local_tx, _) = broadcast::channel(1024);
-        Self {
-            client,
-            subject_prefix,
-            local_tx,
-        }
+        Self { client, subject_prefix, local_tx }
     }
 
     /// Connect to NATS and create the event bus.
@@ -86,14 +82,10 @@ impl EventBus {
     }
 
     /// Publish a domain event to the given subject.
-    pub async fn publish(
-        &self,
-        subject: &str,
-        event: &DomainEvent,
-    ) -> Result<(), EventBusError> {
+    pub async fn publish(&self, subject: &str, event: &DomainEvent) -> Result<(), EventBusError> {
         let full_subject = self.full_subject(subject);
-        let payload = serde_json::to_vec(event)
-            .map_err(|e| EventBusError::PublishFailed(e.to_string()))?;
+        let payload =
+            serde_json::to_vec(event).map_err(|e| EventBusError::PublishFailed(e.to_string()))?;
 
         self.client
             .publish(full_subject.clone(), payload.into())
@@ -113,10 +105,7 @@ impl EventBus {
     }
 
     /// Subscribe to a subject and return a stream of messages.
-    pub async fn subscribe(
-        &self,
-        subject: &str,
-    ) -> Result<async_nats::Subscriber, EventBusError> {
+    pub async fn subscribe(&self, subject: &str) -> Result<async_nats::Subscriber, EventBusError> {
         let full_subject = self.full_subject(subject);
         let subscriber = self
             .client

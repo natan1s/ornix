@@ -39,9 +39,7 @@ pub struct OfflineDetector {
 impl OfflineDetector {
     /// Create a new offline detector.
     pub fn new() -> Self {
-        Self {
-            current_status: NetworkStatus::Online,
-        }
+        Self { current_status: NetworkStatus::Online }
     }
 
     /// Get the current network status.

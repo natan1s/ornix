@@ -1,4 +1,4 @@
-use ornix_domain::user::{User, CreateUserInput, UpdateUserInput, UserStatus};
+use ornix_domain::user::{CreateUserInput, UpdateUserInput, User, UserStatus};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -41,13 +41,20 @@ impl UserRepository {
         .fetch_one(&self.pool)
         .await
         .map_err(|e| match e {
-            sqlx::Error::RowNotFound => RepositoryError::NotFound(format!("User with email '{email}'")),
+            sqlx::Error::RowNotFound => {
+                RepositoryError::NotFound(format!("User with email '{email}'"))
+            },
             other => RepositoryError::Database(other),
         })?;
         Ok(user)
     }
 
-    pub async fn find_by_tenant(&self, tenant_id: Uuid, limit: i64, offset: i64) -> RepositoryResult<Vec<User>> {
+    pub async fn find_by_tenant(
+        &self,
+        tenant_id: Uuid,
+        limit: i64,
+        offset: i64,
+    ) -> RepositoryResult<Vec<User>> {
         let users = sqlx::query_as::<_, User>(
             r#"SELECT id, tenant_id, email, display_name, avatar_url, status,
                       last_login_at, created_at, updated_at
@@ -81,7 +88,7 @@ impl UserRepository {
         .map_err(|e| match e {
             sqlx::Error::Database(db_err) if db_err.is_unique_violation() => {
                 RepositoryError::Duplicate(format!("User email '{}' already exists", input.email))
-            }
+            },
             other => RepositoryError::Database(other),
         })?;
         Ok(user)

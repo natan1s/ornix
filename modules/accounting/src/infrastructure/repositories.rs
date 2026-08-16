@@ -1,40 +1,50 @@
 use chrono::NaiveDate;
-use uuid::Uuid;
 use sqlx::PgPool;
 use sqlx::Row;
+use uuid::Uuid;
 
-use crate::domain::*;
 use crate::application::AccountingError;
 use crate::application::AccountingResult;
+use crate::domain::*;
 
 fn db_err(e: sqlx::Error) -> AccountingError {
     AccountingError::Database(e.to_string())
 }
 
 fn row_to_account(row: &sqlx::postgres::PgRow) -> Result<Account, AccountingError> {
-    let account_type_str: String = row.try_get("account_type").map_err(|e| AccountingError::Database(e.to_string()))?;
+    let account_type_str: String =
+        row.try_get("account_type").map_err(|e| AccountingError::Database(e.to_string()))?;
     let account_type = serde_json::from_str(&format!("\"{}\"", account_type_str))
-        .unwrap_or_else(|_| AccountType::Asset);
+        .unwrap_or(AccountType::Asset);
     Ok(Account {
         id: row.try_get("id").map_err(|e| AccountingError::Database(e.to_string()))?,
-        tenant_id: row.try_get("tenant_id").map_err(|e| AccountingError::Database(e.to_string()))?,
+        tenant_id: row
+            .try_get("tenant_id")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
         code: row.try_get("code").map_err(|e| AccountingError::Database(e.to_string()))?,
         name: row.try_get("name").map_err(|e| AccountingError::Database(e.to_string()))?,
         account_type,
-        parent_id: row.try_get("parent_id").map_err(|e| AccountingError::Database(e.to_string()))?,
-        is_active: row.try_get("is_active").map_err(|e| AccountingError::Database(e.to_string()))?,
+        parent_id: row
+            .try_get("parent_id")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
+        is_active: row
+            .try_get("is_active")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
         balance: row.try_get("balance").map_err(|e| AccountingError::Database(e.to_string()))?,
         currency: row.try_get("currency").map_err(|e| AccountingError::Database(e.to_string()))?,
     })
 }
 
 fn row_to_journal(row: &sqlx::postgres::PgRow) -> Result<Journal, AccountingError> {
-    let journal_type_str: String = row.try_get("journal_type").map_err(|e| AccountingError::Database(e.to_string()))?;
+    let journal_type_str: String =
+        row.try_get("journal_type").map_err(|e| AccountingError::Database(e.to_string()))?;
     let journal_type = serde_json::from_str(&format!("\"{}\"", journal_type_str))
-        .unwrap_or_else(|_| JournalType::General);
+        .unwrap_or(JournalType::General);
     Ok(Journal {
         id: row.try_get("id").map_err(|e| AccountingError::Database(e.to_string()))?,
-        tenant_id: row.try_get("tenant_id").map_err(|e| AccountingError::Database(e.to_string()))?,
+        tenant_id: row
+            .try_get("tenant_id")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
         name: row.try_get("name").map_err(|e| AccountingError::Database(e.to_string()))?,
         code: row.try_get("code").map_err(|e| AccountingError::Database(e.to_string()))?,
         journal_type,
@@ -42,72 +52,111 @@ fn row_to_journal(row: &sqlx::postgres::PgRow) -> Result<Journal, AccountingErro
 }
 
 fn row_to_journal_entry(row: &sqlx::postgres::PgRow) -> Result<JournalEntry, AccountingError> {
-    let status_str: String = row.try_get("status").map_err(|e| AccountingError::Database(e.to_string()))?;
+    let status_str: String =
+        row.try_get("status").map_err(|e| AccountingError::Database(e.to_string()))?;
     let status = serde_json::from_str(&format!("\"{}\"", status_str))
-        .unwrap_or_else(|_| JournalEntryStatus::Draft);
+        .unwrap_or(JournalEntryStatus::Draft);
     Ok(JournalEntry {
         id: row.try_get("id").map_err(|e| AccountingError::Database(e.to_string()))?,
-        tenant_id: row.try_get("tenant_id").map_err(|e| AccountingError::Database(e.to_string()))?,
-        journal_id: row.try_get("journal_id").map_err(|e| AccountingError::Database(e.to_string()))?,
-        entry_date: row.try_get("entry_date").map_err(|e| AccountingError::Database(e.to_string()))?,
-        description: row.try_get("description").map_err(|e| AccountingError::Database(e.to_string()))?,
+        tenant_id: row
+            .try_get("tenant_id")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
+        journal_id: row
+            .try_get("journal_id")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
+        entry_date: row
+            .try_get("entry_date")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
+        description: row
+            .try_get("description")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
         status,
-        fiscal_period_id: row.try_get("fiscal_period_id").map_err(|e| AccountingError::Database(e.to_string()))?,
+        fiscal_period_id: row
+            .try_get("fiscal_period_id")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
         lines: Vec::new(),
     })
 }
 
-fn row_to_journal_entry_line(row: &sqlx::postgres::PgRow) -> Result<JournalEntryLine, AccountingError> {
+fn row_to_journal_entry_line(
+    row: &sqlx::postgres::PgRow,
+) -> Result<JournalEntryLine, AccountingError> {
     Ok(JournalEntryLine {
         id: row.try_get("id").map_err(|e| AccountingError::Database(e.to_string()))?,
         entry_id: row.try_get("entry_id").map_err(|e| AccountingError::Database(e.to_string()))?,
-        account_id: row.try_get("account_id").map_err(|e| AccountingError::Database(e.to_string()))?,
+        account_id: row
+            .try_get("account_id")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
         debit: row.try_get("debit").map_err(|e| AccountingError::Database(e.to_string()))?,
         credit: row.try_get("credit").map_err(|e| AccountingError::Database(e.to_string()))?,
-        description: row.try_get("description").map_err(|e| AccountingError::Database(e.to_string()))?,
+        description: row
+            .try_get("description")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
     })
 }
 
 fn row_to_ledger_entry(row: &sqlx::postgres::PgRow) -> Result<LedgerEntry, AccountingError> {
     Ok(LedgerEntry {
         id: row.try_get("id").map_err(|e| AccountingError::Database(e.to_string()))?,
-        tenant_id: row.try_get("tenant_id").map_err(|e| AccountingError::Database(e.to_string()))?,
-        account_id: row.try_get("account_id").map_err(|e| AccountingError::Database(e.to_string()))?,
-        journal_entry_id: row.try_get("journal_entry_id").map_err(|e| AccountingError::Database(e.to_string()))?,
-        entry_date: row.try_get("entry_date").map_err(|e| AccountingError::Database(e.to_string()))?,
+        tenant_id: row
+            .try_get("tenant_id")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
+        account_id: row
+            .try_get("account_id")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
+        journal_entry_id: row
+            .try_get("journal_entry_id")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
+        entry_date: row
+            .try_get("entry_date")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
         debit: row.try_get("debit").map_err(|e| AccountingError::Database(e.to_string()))?,
         credit: row.try_get("credit").map_err(|e| AccountingError::Database(e.to_string()))?,
         balance: row.try_get("balance").map_err(|e| AccountingError::Database(e.to_string()))?,
-        description: row.try_get("description").map_err(|e| AccountingError::Database(e.to_string()))?,
+        description: row
+            .try_get("description")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
     })
 }
 
 fn row_to_fiscal_period(row: &sqlx::postgres::PgRow) -> Result<FiscalPeriod, AccountingError> {
-    let status_str: String = row.try_get("status").map_err(|e| AccountingError::Database(e.to_string()))?;
+    let status_str: String =
+        row.try_get("status").map_err(|e| AccountingError::Database(e.to_string()))?;
     let status = serde_json::from_str(&format!("\"{}\"", status_str))
-        .unwrap_or_else(|_| FiscalPeriodStatus::Open);
+        .unwrap_or(FiscalPeriodStatus::Open);
     Ok(FiscalPeriod {
         id: row.try_get("id").map_err(|e| AccountingError::Database(e.to_string()))?,
-        tenant_id: row.try_get("tenant_id").map_err(|e| AccountingError::Database(e.to_string()))?,
+        tenant_id: row
+            .try_get("tenant_id")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
         name: row.try_get("name").map_err(|e| AccountingError::Database(e.to_string()))?,
-        start_date: row.try_get("start_date").map_err(|e| AccountingError::Database(e.to_string()))?,
+        start_date: row
+            .try_get("start_date")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
         end_date: row.try_get("end_date").map_err(|e| AccountingError::Database(e.to_string()))?,
         status,
-        fiscal_year: row.try_get("fiscal_year").map_err(|e| AccountingError::Database(e.to_string()))?,
+        fiscal_year: row
+            .try_get("fiscal_year")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
     })
 }
 
 fn row_to_tax_rate(row: &sqlx::postgres::PgRow) -> Result<TaxRate, AccountingError> {
-    let tax_type_str: String = row.try_get("tax_type").map_err(|e| AccountingError::Database(e.to_string()))?;
-    let tax_type = serde_json::from_str(&format!("\"{}\"", tax_type_str))
-        .unwrap_or_else(|_| TaxType::Vat);
+    let tax_type_str: String =
+        row.try_get("tax_type").map_err(|e| AccountingError::Database(e.to_string()))?;
+    let tax_type =
+        serde_json::from_str(&format!("\"{}\"", tax_type_str)).unwrap_or(TaxType::Vat);
     Ok(TaxRate {
         id: row.try_get("id").map_err(|e| AccountingError::Database(e.to_string()))?,
-        tenant_id: row.try_get("tenant_id").map_err(|e| AccountingError::Database(e.to_string()))?,
+        tenant_id: row
+            .try_get("tenant_id")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
         name: row.try_get("name").map_err(|e| AccountingError::Database(e.to_string()))?,
         rate: row.try_get("rate").map_err(|e| AccountingError::Database(e.to_string()))?,
         tax_type,
-        is_active: row.try_get("is_active").map_err(|e| AccountingError::Database(e.to_string()))?,
+        is_active: row
+            .try_get("is_active")
+            .map_err(|e| AccountingError::Database(e.to_string()))?,
     })
 }
 
@@ -180,14 +229,12 @@ impl AccountRepository {
     }
 
     pub async fn delete(&self, id: Uuid, tenant_id: Uuid) -> AccountingResult<()> {
-        sqlx::query(
-            "DELETE FROM accounting_accounts WHERE id = $1 AND tenant_id = $2",
-        )
-        .bind(id)
-        .bind(tenant_id)
-        .execute(&self.pool)
-        .await
-        .map_err(db_err)?;
+        sqlx::query("DELETE FROM accounting_accounts WHERE id = $1 AND tenant_id = $2")
+            .bind(id)
+            .bind(tenant_id)
+            .execute(&self.pool)
+            .await
+            .map_err(db_err)?;
         Ok(())
     }
 
@@ -215,7 +262,7 @@ impl AccountRepository {
         .fetch_all(&self.pool)
         .await
         .map_err(db_err)?;
-        rows.iter().map(|r| row_to_account(r)).collect()
+        rows.iter().map(row_to_account).collect()
     }
 }
 
@@ -306,7 +353,11 @@ impl JournalEntryRepository {
         Ok(())
     }
 
-    pub async fn find_by_id(&self, id: Uuid, tenant_id: Uuid) -> AccountingResult<Option<JournalEntry>> {
+    pub async fn find_by_id(
+        &self,
+        id: Uuid,
+        tenant_id: Uuid,
+    ) -> AccountingResult<Option<JournalEntry>> {
         let row = sqlx::query(
             r#"SELECT id, tenant_id, journal_id, entry_date, description, status, fiscal_period_id
                FROM accounting_journal_entries WHERE id = $1 AND tenant_id = $2"#,
@@ -327,9 +378,12 @@ impl JournalEntryRepository {
                 .fetch_all(&self.pool)
                 .await
                 .map_err(db_err)?;
-                entry.lines = line_rows.iter().map(|r| row_to_journal_entry_line(&r)).collect::<Result<Vec<_>, _>>()?;
+                entry.lines = line_rows
+                    .iter()
+                    .map(row_to_journal_entry_line)
+                    .collect::<Result<Vec<_>, _>>()?;
                 Ok(Some(entry))
-            }
+            },
             None => Ok(None),
         }
     }
@@ -434,7 +488,7 @@ impl LedgerRepository {
         .fetch_all(&self.pool)
         .await
         .map_err(db_err)?;
-        rows.iter().map(|r| row_to_ledger_entry(r)).collect()
+        rows.iter().map(row_to_ledger_entry).collect()
     }
 }
 
@@ -468,7 +522,11 @@ impl FiscalPeriodRepository {
         Ok(())
     }
 
-    pub async fn find_by_id(&self, id: Uuid, tenant_id: Uuid) -> AccountingResult<Option<FiscalPeriod>> {
+    pub async fn find_by_id(
+        &self,
+        id: Uuid,
+        tenant_id: Uuid,
+    ) -> AccountingResult<Option<FiscalPeriod>> {
         let row = sqlx::query(
             r#"SELECT id, tenant_id, name, start_date, end_date, status, fiscal_year
                FROM accounting_fiscal_periods WHERE id = $1 AND tenant_id = $2"#,
@@ -512,7 +570,7 @@ impl FiscalPeriodRepository {
         .fetch_all(&self.pool)
         .await
         .map_err(db_err)?;
-        rows.iter().map(|r| row_to_fiscal_period(r)).collect()
+        rows.iter().map(row_to_fiscal_period).collect()
     }
 }
 
@@ -591,6 +649,6 @@ impl TaxRateRepository {
         .fetch_all(&self.pool)
         .await
         .map_err(db_err)?;
-        rows.iter().map(|r| row_to_tax_rate(r)).collect()
+        rows.iter().map(row_to_tax_rate).collect()
     }
 }

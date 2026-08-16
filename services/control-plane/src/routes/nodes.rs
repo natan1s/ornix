@@ -1,7 +1,7 @@
 use axum::extract::{Query, State};
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
-use axum::{Json, routing::get, Router};
+use axum::{routing::get, Json, Router};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -29,8 +29,10 @@ pub struct NodeSummary {
 #[derive(Debug, Deserialize)]
 pub struct ListNodesQuery {
     /// Optional filter by status.
+    #[allow(dead_code)]
     pub status: Option<String>,
     /// Optional filter by tenant.
+    #[allow(dead_code)]
     pub tenant_id: Option<Uuid>,
 }
 

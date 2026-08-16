@@ -2,7 +2,8 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use uuid::Uuid;
 
-use crate::s3::S3Client;/// Errors that can occur during presigned URL generation.
+use crate::s3::S3Client;
+/// Errors that can occur during presigned URL generation.
 #[derive(Debug, Error)]
 pub enum PresignError {
     /// Failed to generate the presigned URL.
@@ -26,7 +27,7 @@ pub struct PresignConfig {
 impl Default for PresignConfig {
     fn default() -> Self {
         Self {
-            upload_expiry_seconds: 300,   // 5 minutes
+            upload_expiry_seconds: 300,    // 5 minutes
             download_expiry_seconds: 3600, // 1 hour
         }
     }

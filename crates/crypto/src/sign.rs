@@ -1,5 +1,5 @@
-use ring::signature::{Ed25519KeyPair, KeyPair as RingKeyPair, UnparsedPublicKey, ED25519};
 use ring::rand::SystemRandom;
+use ring::signature::{Ed25519KeyPair, KeyPair as RingKeyPair, UnparsedPublicKey, ED25519};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -50,10 +50,7 @@ impl SigningKey {
         let key_pair = Ed25519KeyPair::from_pkcs8(doc.as_ref())
             .map_err(|e| SignError::KeyGenerationFailed(e.to_string()))?;
         let public_key_bytes = key_pair.public_key().as_ref().to_vec();
-        Ok(Self {
-            pkcs8_bytes: doc.as_ref().to_vec(),
-            public_key_bytes,
-        })
+        Ok(Self { pkcs8_bytes: doc.as_ref().to_vec(), public_key_bytes })
     }
 
     /// Create a signing key from PKCS#8 DER bytes.
@@ -61,10 +58,7 @@ impl SigningKey {
         let key_pair = Ed25519KeyPair::from_pkcs8(pkcs8_bytes)
             .map_err(|e| SignError::InvalidKey(e.to_string()))?;
         let public_key_bytes = key_pair.public_key().as_ref().to_vec();
-        Ok(Self {
-            pkcs8_bytes: pkcs8_bytes.to_vec(),
-            public_key_bytes,
-        })
+        Ok(Self { pkcs8_bytes: pkcs8_bytes.to_vec(), public_key_bytes })
     }
 
     /// Sign the given message and return the signature bytes.
@@ -96,13 +90,9 @@ impl VerificationKey {
     /// Create a verification key from raw bytes.
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, SignError> {
         if bytes.len() != 32 {
-            return Err(SignError::InvalidKey(
-                "Ed25519 public key must be 32 bytes".into(),
-            ));
+            return Err(SignError::InvalidKey("Ed25519 public key must be 32 bytes".into()));
         }
-        Ok(Self {
-            key_hex: hex::encode(bytes),
-        })
+        Ok(Self { key_hex: hex::encode(bytes) })
     }
 
     /// Get the raw public key bytes.
@@ -114,17 +104,13 @@ impl VerificationKey {
     pub fn verify(&self, message: &[u8], signature: &[u8]) -> Result<(), SignError> {
         let pubkey_bytes = self.as_bytes()?;
         let pubkey = UnparsedPublicKey::new(&ED25519, pubkey_bytes);
-        pubkey
-            .verify(message, signature)
-            .map_err(|e| SignError::VerificationFailed(e.to_string()))
+        pubkey.verify(message, signature).map_err(|e| SignError::VerificationFailed(e.to_string()))
     }
 }
 
 impl From<&SigningKey> for VerificationKey {
     fn from(signing_key: &SigningKey) -> Self {
-        Self {
-            key_hex: hex::encode(signing_key.public_key()),
-        }
+        Self { key_hex: hex::encode(signing_key.public_key()) }
     }
 }
 

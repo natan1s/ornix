@@ -1,5 +1,5 @@
-use uuid::Uuid;
 use chrono::{DateTime, Utc};
+use uuid::Uuid;
 
 use crate::AuthError;
 use crate::AuthResult;
@@ -16,7 +16,7 @@ impl SessionManager {
     /// Create a new session manager with default settings.
     pub fn new() -> Self {
         Self {
-            default_lifetime_secs: 3600,       // 1 hour
+            default_lifetime_secs: 3600, // 1 hour
             max_sessions_per_user: 5,
         }
     }
@@ -42,10 +42,7 @@ impl SessionManager {
     }
 
     /// Validate a session — check that it is active and not expired.
-    pub fn validate_session(
-        &self,
-        session: &ornix_domain::session::Session,
-    ) -> AuthResult<()> {
+    pub fn validate_session(&self, session: &ornix_domain::session::Session) -> AuthResult<()> {
         if matches!(session.status, ornix_domain::session::SessionStatus::Revoked) {
             return Err(AuthError::SessionRevoked);
         }

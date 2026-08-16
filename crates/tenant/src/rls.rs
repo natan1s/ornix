@@ -41,27 +41,20 @@ pub async fn clear_tenant_context(pool: &PgPool) -> TenantResult<()> {
 /// This checks that the `app.current_tenant_id` session variable is set
 /// and that RLS policies are enabled on key tables.
 pub async fn verify_rls_active(pool: &PgPool) -> TenantResult<RlsStatus> {
-    let row: (Option<String>,) = sqlx::query_as(
-        "SELECT current_setting('app.current_tenant_id', true)",
-    )
-    .fetch_one(pool)
-    .await
-    .map_err(|e| TenantError::Internal(format!("Failed to check RLS status: {e}")))?;
+    let row: (Option<String>,) =
+        sqlx::query_as("SELECT current_setting('app.current_tenant_id', true)")
+            .fetch_one(pool)
+            .await
+            .map_err(|e| TenantError::Internal(format!("Failed to check RLS status: {e}")))?;
 
     let tenant_id = row.0;
 
     match tenant_id {
         Some(id) => {
             let parsed = id.parse::<Uuid>().ok();
-            Ok(RlsStatus {
-                active: true,
-                tenant_id: parsed,
-            })
-        }
-        None => Ok(RlsStatus {
-            active: false,
-            tenant_id: None,
-        }),
+            Ok(RlsStatus { active: true, tenant_id: parsed })
+        },
+        None => Ok(RlsStatus { active: false, tenant_id: None }),
     }
 }
 
@@ -79,10 +72,9 @@ pub struct RlsStatus {
 /// This is a one-time setup operation that should be run during migrations.
 pub async fn enable_rls_for_table(pool: &PgPool, table_name: &str) -> TenantResult<()> {
     let query = format!("ALTER TABLE {table_name} ENABLE ROW LEVEL SECURITY");
-    sqlx::query(&query)
-        .execute(pool)
-        .await
-        .map_err(|e| TenantError::Internal(format!("Failed to enable RLS for {table_name}: {e}")))?;
+    sqlx::query(&query).execute(pool).await.map_err(|e| {
+        TenantError::Internal(format!("Failed to enable RLS for {table_name}: {e}"))
+    })?;
 
     tracing::info!(table = table_name, "RLS enabled");
     Ok(())
@@ -92,16 +84,19 @@ pub async fn enable_rls_for_table(pool: &PgPool, table_name: &str) -> TenantResu
 ///
 /// This creates a policy that restricts rows to those matching the
 /// current tenant ID set in `app.current_tenant_id`.
-pub async fn create_tenant_policy(pool: &PgPool, table_name: &str, tenant_column: &str) -> TenantResult<()> {
+pub async fn create_tenant_policy(
+    pool: &PgPool,
+    table_name: &str,
+    tenant_column: &str,
+) -> TenantResult<()> {
     let policy_name = format!("{table_name}_tenant_isolation");
     let query = format!(
         r#"CREATE POLICY {policy_name} ON {table_name}
            USING ({tenant_column}::text = current_setting('app.current_tenant_id', true))"#
     );
-    sqlx::query(&query)
-        .execute(pool)
-        .await
-        .map_err(|e| TenantError::Internal(format!("Failed to create RLS policy for {table_name}: {e}")))?;
+    sqlx::query(&query).execute(pool).await.map_err(|e| {
+        TenantError::Internal(format!("Failed to create RLS policy for {table_name}: {e}"))
+    })?;
 
     tracing::info!(table = table_name, column = tenant_column, "Tenant RLS policy created");
     Ok(())

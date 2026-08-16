@@ -1,10 +1,10 @@
-use uuid::Uuid;
 use sqlx::PgPool;
 use sqlx::Row;
+use uuid::Uuid;
 
-use crate::domain::*;
 use crate::application::CrmError;
 use crate::application::CrmResult;
+use crate::domain::*;
 
 fn db_err(e: sqlx::Error) -> CrmError {
     CrmError::Database(e.to_string())
@@ -25,9 +25,11 @@ fn row_to_contact(row: &sqlx::postgres::PgRow) -> Result<Contact, CrmError> {
 }
 
 fn row_to_lead(row: &sqlx::postgres::PgRow) -> Result<Lead, CrmError> {
-    let source_str: String = row.try_get("source").map_err(|e| CrmError::Database(e.to_string()))?;
+    let source_str: String =
+        row.try_get("source").map_err(|e| CrmError::Database(e.to_string()))?;
     let source = serde_json::from_str(&format!("\"{}\"", source_str)).unwrap_or(LeadSource::Other);
-    let status_str: String = row.try_get("status").map_err(|e| CrmError::Database(e.to_string()))?;
+    let status_str: String =
+        row.try_get("status").map_err(|e| CrmError::Database(e.to_string()))?;
     let status = serde_json::from_str(&format!("\"{}\"", status_str)).unwrap_or(LeadStatus::New);
     Ok(Lead {
         id: row.try_get("id").map_err(|e| CrmError::Database(e.to_string()))?,
@@ -35,14 +37,17 @@ fn row_to_lead(row: &sqlx::postgres::PgRow) -> Result<Lead, CrmError> {
         contact_id: row.try_get("contact_id").map_err(|e| CrmError::Database(e.to_string()))?,
         source,
         status,
-        estimated_value: row.try_get("estimated_value").map_err(|e| CrmError::Database(e.to_string()))?,
+        estimated_value: row
+            .try_get("estimated_value")
+            .map_err(|e| CrmError::Database(e.to_string()))?,
         assigned_to: row.try_get("assigned_to").map_err(|e| CrmError::Database(e.to_string()))?,
     })
 }
 
 fn row_to_opportunity(row: &sqlx::postgres::PgRow) -> Result<Opportunity, CrmError> {
     let stage_str: String = row.try_get("stage").map_err(|e| CrmError::Database(e.to_string()))?;
-    let stage = serde_json::from_str(&format!("\"{}\"", stage_str)).unwrap_or(OpportunityStage::Prospecting);
+    let stage = serde_json::from_str(&format!("\"{}\"", stage_str))
+        .unwrap_or(OpportunityStage::Prospecting);
     Ok(Opportunity {
         id: row.try_get("id").map_err(|e| CrmError::Database(e.to_string()))?,
         tenant_id: row.try_get("tenant_id").map_err(|e| CrmError::Database(e.to_string()))?,
@@ -52,21 +57,29 @@ fn row_to_opportunity(row: &sqlx::postgres::PgRow) -> Result<Opportunity, CrmErr
         stage,
         value: row.try_get("value").map_err(|e| CrmError::Database(e.to_string()))?,
         probability: row.try_get("probability").map_err(|e| CrmError::Database(e.to_string()))?,
-        expected_close_date: row.try_get("expected_close_date").map_err(|e| CrmError::Database(e.to_string()))?,
+        expected_close_date: row
+            .try_get("expected_close_date")
+            .map_err(|e| CrmError::Database(e.to_string()))?,
         assigned_to: row.try_get("assigned_to").map_err(|e| CrmError::Database(e.to_string()))?,
     })
 }
 
 fn row_to_activity(row: &sqlx::postgres::PgRow) -> Result<Activity, CrmError> {
-    let activity_type_str: String = row.try_get("activity_type").map_err(|e| CrmError::Database(e.to_string()))?;
-    let activity_type = serde_json::from_str(&format!("\"{}\"", activity_type_str)).unwrap_or(ActivityType::Note);
-    let status_str: String = row.try_get("status").map_err(|e| CrmError::Database(e.to_string()))?;
-    let status = serde_json::from_str(&format!("\"{}\"", status_str)).unwrap_or(ActivityStatus::Planned);
+    let activity_type_str: String =
+        row.try_get("activity_type").map_err(|e| CrmError::Database(e.to_string()))?;
+    let activity_type =
+        serde_json::from_str(&format!("\"{}\"", activity_type_str)).unwrap_or(ActivityType::Note);
+    let status_str: String =
+        row.try_get("status").map_err(|e| CrmError::Database(e.to_string()))?;
+    let status =
+        serde_json::from_str(&format!("\"{}\"", status_str)).unwrap_or(ActivityStatus::Planned);
     Ok(Activity {
         id: row.try_get("id").map_err(|e| CrmError::Database(e.to_string()))?,
         tenant_id: row.try_get("tenant_id").map_err(|e| CrmError::Database(e.to_string()))?,
         contact_id: row.try_get("contact_id").map_err(|e| CrmError::Database(e.to_string()))?,
-        opportunity_id: row.try_get("opportunity_id").map_err(|e| CrmError::Database(e.to_string()))?,
+        opportunity_id: row
+            .try_get("opportunity_id")
+            .map_err(|e| CrmError::Database(e.to_string()))?,
         activity_type,
         subject: row.try_get("subject").map_err(|e| CrmError::Database(e.to_string()))?,
         description: row.try_get("description").map_err(|e| CrmError::Database(e.to_string()))?,
@@ -77,10 +90,14 @@ fn row_to_activity(row: &sqlx::postgres::PgRow) -> Result<Activity, CrmError> {
 }
 
 #[derive(Clone)]
-pub struct ContactRepository { pool: PgPool }
+pub struct ContactRepository {
+    pool: PgPool,
+}
 
 impl ContactRepository {
-    pub fn new(pool: PgPool) -> Self { Self { pool } }
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
 
     pub async fn create(&self, contact: &Contact) -> CrmResult<()> {
         sqlx::query(r#"INSERT INTO crm_contacts (id, tenant_id, first_name, last_name, email, phone, company, position, is_active) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)"#,
@@ -105,17 +122,25 @@ impl ContactRepository {
     }
 
     pub async fn delete(&self, id: Uuid, tenant_id: Uuid) -> CrmResult<()> {
-        sqlx::query("DELETE FROM crm_contacts WHERE id = $1 AND tenant_id = $2").bind(id).bind(tenant_id)
-            .execute(&self.pool).await.map_err(db_err)?;
+        sqlx::query("DELETE FROM crm_contacts WHERE id = $1 AND tenant_id = $2")
+            .bind(id)
+            .bind(tenant_id)
+            .execute(&self.pool)
+            .await
+            .map_err(db_err)?;
         Ok(())
     }
 }
 
 #[derive(Clone)]
-pub struct LeadRepository { pool: PgPool }
+pub struct LeadRepository {
+    pool: PgPool,
+}
 
 impl LeadRepository {
-    pub fn new(pool: PgPool) -> Self { Self { pool } }
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
 
     pub async fn create(&self, lead: &Lead) -> CrmResult<()> {
         sqlx::query(r#"INSERT INTO crm_leads (id, tenant_id, contact_id, source, status, estimated_value, assigned_to) VALUES ($1, $2, $3, $4, $5, $6, $7)"#,
@@ -141,10 +166,14 @@ impl LeadRepository {
 }
 
 #[derive(Clone)]
-pub struct OpportunityRepository { pool: PgPool }
+pub struct OpportunityRepository {
+    pool: PgPool,
+}
 
 impl OpportunityRepository {
-    pub fn new(pool: PgPool) -> Self { Self { pool } }
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
 
     pub async fn create(&self, opportunity: &Opportunity) -> CrmResult<()> {
         sqlx::query(r#"INSERT INTO crm_opportunities (id, tenant_id, lead_id, contact_id, name, stage, value, probability, expected_close_date, assigned_to) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)"#,
@@ -171,10 +200,14 @@ impl OpportunityRepository {
 }
 
 #[derive(Clone)]
-pub struct ActivityRepository { pool: PgPool }
+pub struct ActivityRepository {
+    pool: PgPool,
+}
 
 impl ActivityRepository {
-    pub fn new(pool: PgPool) -> Self { Self { pool } }
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
 
     pub async fn create(&self, activity: &Activity) -> CrmResult<()> {
         sqlx::query(r#"INSERT INTO crm_activities (id, tenant_id, contact_id, opportunity_id, activity_type, subject, description, due_date, status, assigned_to) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)"#,
@@ -192,9 +225,13 @@ impl ActivityRepository {
     }
 
     pub async fn update(&self, activity: &Activity) -> CrmResult<()> {
-        sqlx::query(r#"UPDATE crm_activities SET status = $3 WHERE id = $1 AND tenant_id = $2"#,
-        ).bind(activity.id).bind(activity.tenant_id).bind(serde_json::to_string(&activity.status).unwrap().trim_matches('"'))
-        .execute(&self.pool).await.map_err(db_err)?;
+        sqlx::query(r#"UPDATE crm_activities SET status = $3 WHERE id = $1 AND tenant_id = $2"#)
+            .bind(activity.id)
+            .bind(activity.tenant_id)
+            .bind(serde_json::to_string(&activity.status).unwrap().trim_matches('"'))
+            .execute(&self.pool)
+            .await
+            .map_err(db_err)?;
         Ok(())
     }
 }

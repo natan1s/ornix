@@ -40,10 +40,7 @@ pub async fn copy_to_clipboard(text: String) -> Result<(), String> {
 /// Get the current network connectivity status.
 #[tauri::command]
 pub async fn get_network_status() -> Result<NetworkStatus, String> {
-    Ok(NetworkStatus {
-        online: true,
-        kind: Some("ethernet".to_string()),
-    })
+    Ok(NetworkStatus { online: true, kind: Some("ethernet".to_string()) })
 }
 
 /// Print an invoice by its ID.

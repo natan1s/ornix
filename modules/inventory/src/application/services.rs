@@ -1,7 +1,7 @@
-use uuid::Uuid;
-use crate::domain::*;
 use crate::application::commands::*;
+use crate::domain::*;
 use crate::infrastructure::repositories::*;
+use uuid::Uuid;
 
 #[derive(Debug, thiserror::Error)]
 pub enum InventoryError {
@@ -32,7 +32,9 @@ pub type InventoryResult<T> = Result<T, InventoryError>;
 #[derive(Clone)]
 pub struct InventoryService {
     product_repo: ProductRepository,
+    #[allow(dead_code)]
     warehouse_repo: WarehouseRepository,
+    #[allow(dead_code)]
     location_repo: LocationRepository,
     stock_repo: StockRepository,
     movement_repo: StockMovementRepository,
@@ -79,7 +81,8 @@ impl InventoryService {
     }
 
     pub async fn update_product(&self, cmd: UpdateProductCommand) -> InventoryResult<Product> {
-        let mut product = self.product_repo
+        let mut product = self
+            .product_repo
             .find_by_id(cmd.product_id, cmd.tenant_id)
             .await?
             .ok_or(InventoryError::ProductNotFound(cmd.product_id))?;
@@ -99,7 +102,8 @@ impl InventoryService {
     // ── Stock Operations ──
 
     pub async fn receive_stock(&self, cmd: ReceiveStockCommand) -> InventoryResult<StockMovement> {
-        let mut stock = self.stock_repo
+        let mut stock = self
+            .stock_repo
             .find_by_product_location(cmd.tenant_id, cmd.product_id, cmd.to_location_id)
             .await?
             .ok_or(InventoryError::StockNotFound)?;
@@ -120,13 +124,13 @@ impl InventoryService {
     }
 
     pub async fn issue_stock(&self, cmd: IssueStockCommand) -> InventoryResult<StockMovement> {
-        let mut stock = self.stock_repo
+        let mut stock = self
+            .stock_repo
             .find_by_product_location(cmd.tenant_id, cmd.product_id, cmd.from_location_id)
             .await?
             .ok_or(InventoryError::StockNotFound)?;
 
-        stock.subtract_quantity(cmd.quantity)
-            .map_err(InventoryError::BusinessRule)?;
+        stock.subtract_quantity(cmd.quantity).map_err(InventoryError::BusinessRule)?;
         self.stock_repo.update(&stock).await?;
 
         let movement = StockMovement::issue(
@@ -141,16 +145,20 @@ impl InventoryService {
         Ok(movement)
     }
 
-    pub async fn transfer_stock(&self, cmd: TransferStockCommand) -> InventoryResult<StockMovement> {
-        let mut from_stock = self.stock_repo
+    pub async fn transfer_stock(
+        &self,
+        cmd: TransferStockCommand,
+    ) -> InventoryResult<StockMovement> {
+        let mut from_stock = self
+            .stock_repo
             .find_by_product_location(cmd.tenant_id, cmd.product_id, cmd.from_location_id)
             .await?
             .ok_or(InventoryError::StockNotFound)?;
 
-        from_stock.subtract_quantity(cmd.quantity)
-            .map_err(InventoryError::BusinessRule)?;
+        from_stock.subtract_quantity(cmd.quantity).map_err(InventoryError::BusinessRule)?;
 
-        let mut to_stock = self.stock_repo
+        let mut to_stock = self
+            .stock_repo
             .find_by_product_location(cmd.tenant_id, cmd.product_id, cmd.to_location_id)
             .await?
             .ok_or(InventoryError::StockNotFound)?;
@@ -173,14 +181,17 @@ impl InventoryService {
 
     // ── Reservation Operations ──
 
-    pub async fn reserve_stock(&self, cmd: ReserveStockCommand) -> InventoryResult<StockReservation> {
-        let mut stock = self.stock_repo
+    pub async fn reserve_stock(
+        &self,
+        cmd: ReserveStockCommand,
+    ) -> InventoryResult<StockReservation> {
+        let mut stock = self
+            .stock_repo
             .find_by_product_warehouse(cmd.tenant_id, cmd.product_id, cmd.warehouse_id)
             .await?
             .ok_or(InventoryError::StockNotFound)?;
 
-        stock.reserve(cmd.quantity)
-            .map_err(InventoryError::BusinessRule)?;
+        stock.reserve(cmd.quantity).map_err(InventoryError::BusinessRule)?;
         self.stock_repo.update(&stock).await?;
 
         let mut reservation = StockReservation::new(
@@ -200,8 +211,12 @@ impl InventoryService {
 
     // ── Adjustment Operations ──
 
-    pub async fn create_adjustment(&self, cmd: CreateStockAdjustmentCommand) -> InventoryResult<StockAdjustment> {
-        let stock = self.stock_repo
+    pub async fn create_adjustment(
+        &self,
+        cmd: CreateStockAdjustmentCommand,
+    ) -> InventoryResult<StockAdjustment> {
+        let stock = self
+            .stock_repo
             .find_by_product_location(cmd.tenant_id, cmd.product_id, cmd.location_id)
             .await?
             .ok_or(InventoryError::StockNotFound)?;
@@ -219,23 +234,33 @@ impl InventoryService {
         Ok(adjustment)
     }
 
-    pub async fn approve_adjustment(&self, cmd: ApproveStockAdjustmentCommand) -> InventoryResult<StockAdjustment> {
-        let mut adjustment = self.adjustment_repo
+    pub async fn approve_adjustment(
+        &self,
+        cmd: ApproveStockAdjustmentCommand,
+    ) -> InventoryResult<StockAdjustment> {
+        let mut adjustment = self
+            .adjustment_repo
             .find_by_id(cmd.adjustment_id, cmd.tenant_id)
             .await?
             .ok_or(InventoryError::AdjustmentNotFound(cmd.adjustment_id))?;
 
         adjustment.approve().map_err(InventoryError::BusinessRule)?;
 
-        let mut stock = self.stock_repo
-            .find_by_product_location(adjustment.tenant_id, adjustment.product_id, adjustment.location_id)
+        let mut stock = self
+            .stock_repo
+            .find_by_product_location(
+                adjustment.tenant_id,
+                adjustment.product_id,
+                adjustment.location_id,
+            )
             .await?
             .ok_or(InventoryError::StockNotFound)?;
 
         if adjustment.is_increase() {
             stock.add_quantity(adjustment.difference());
         } else {
-            stock.subtract_quantity(adjustment.difference().abs())
+            stock
+                .subtract_quantity(adjustment.difference().abs())
                 .map_err(InventoryError::BusinessRule)?;
         }
 

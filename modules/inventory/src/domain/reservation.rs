@@ -62,7 +62,8 @@ impl StockReservation {
     }
 
     pub fn release(&mut self) -> Result<(), String> {
-        if self.status != ReservationStatus::Confirmed && self.status != ReservationStatus::Pending {
+        if self.status != ReservationStatus::Confirmed && self.status != ReservationStatus::Pending
+        {
             return Err("Only pending or confirmed reservations can be released".to_string());
         }
         self.status = ReservationStatus::Released;
@@ -70,7 +71,8 @@ impl StockReservation {
     }
 
     pub fn cancel(&mut self) -> Result<(), String> {
-        if self.status == ReservationStatus::Released || self.status == ReservationStatus::Cancelled {
+        if self.status == ReservationStatus::Released || self.status == ReservationStatus::Cancelled
+        {
             return Err("Cannot cancel a released or already cancelled reservation".to_string());
         }
         self.status = ReservationStatus::Cancelled;
@@ -78,6 +80,6 @@ impl StockReservation {
     }
 
     pub fn is_expired(&self) -> bool {
-        self.expires_at.map_or(false, |expires| Utc::now() > expires)
+        self.expires_at.is_some_and(|expires| Utc::now() > expires)
     }
 }

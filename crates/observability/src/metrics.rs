@@ -29,9 +29,7 @@ struct MetricsInner {
 impl MetricsRegistry {
     /// Create a new metrics registry.
     pub fn new() -> Self {
-        Self {
-            inner: Arc::new(MetricsInner::default()),
-        }
+        Self { inner: Arc::new(MetricsInner::default()) }
     }
 
     /// Get the total number of HTTP requests.
@@ -86,10 +84,7 @@ impl Default for MetricsRegistry {
 /// ```
 pub fn record_request_duration(registry: &MetricsRegistry, start: Instant) {
     let duration_us = start.elapsed().as_micros() as u64;
-    registry
-        .inner
-        .total_request_duration_us
-        .fetch_add(duration_us, Ordering::Relaxed);
+    registry.inner.total_request_duration_us.fetch_add(duration_us, Ordering::Relaxed);
     registry.increment_request_count();
 }
 
@@ -97,10 +92,7 @@ pub fn record_request_duration(registry: &MetricsRegistry, start: Instant) {
 ///
 /// Call this when a new connection is established.
 pub fn record_active_connections(registry: &MetricsRegistry, count: u64) {
-    registry
-        .inner
-        .active_connections
-        .store(count, Ordering::Relaxed);
+    registry.inner.active_connections.store(count, Ordering::Relaxed);
 }
 
 /// Record the duration of a database query.
@@ -113,9 +105,6 @@ pub fn record_active_connections(registry: &MetricsRegistry, count: u64) {
 /// ```
 pub fn record_db_query_duration(registry: &MetricsRegistry, start: Instant) {
     let duration_us = start.elapsed().as_micros() as u64;
-    registry
-        .inner
-        .total_db_query_duration_us
-        .fetch_add(duration_us, Ordering::Relaxed);
+    registry.inner.total_db_query_duration_us.fetch_add(duration_us, Ordering::Relaxed);
     registry.increment_db_query_count();
 }

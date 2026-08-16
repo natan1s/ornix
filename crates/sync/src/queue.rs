@@ -156,9 +156,7 @@ pub async fn enqueue(operation: SyncOperation) -> Result<SyncOperation, SyncQueu
 ///
 /// In a full implementation, this would query the database for the oldest
 /// pending operation.
-pub async fn dequeue(
-    tenant_id: Uuid,
-) -> Result<Option<SyncOperation>, SyncQueueError> {
+pub async fn dequeue(tenant_id: Uuid) -> Result<Option<SyncOperation>, SyncQueueError> {
     let _ = tenant_id;
     // TODO: Implement database query.
     Ok(None)

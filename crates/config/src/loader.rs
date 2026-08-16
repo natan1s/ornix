@@ -145,13 +145,15 @@ fn apply_env_overrides(mut config: AppConfig) -> Result<AppConfig, ConfigError> 
 
     // Shared storage
     if let Ok(val) = std::env::var("SHARED_STORAGE_MAX_FILE_SIZE") {
-        config.shared_storage.max_file_size = val.parse().unwrap_or(config.shared_storage.max_file_size);
+        config.shared_storage.max_file_size =
+            val.parse().unwrap_or(config.shared_storage.max_file_size);
     }
     if let Ok(val) = std::env::var("SHARED_STORAGE_CACHE_DIR") {
         config.shared_storage.cache_dir = val;
     }
     if let Ok(val) = std::env::var("SHARED_STORAGE_CACHE_GRACE_PERIOD_HOURS") {
-        config.shared_storage.cache_grace_period_hours = val.parse().unwrap_or(config.shared_storage.cache_grace_period_hours);
+        config.shared_storage.cache_grace_period_hours =
+            val.parse().unwrap_or(config.shared_storage.cache_grace_period_hours);
     }
 
     // MinIO / S3

@@ -9,11 +9,7 @@ use std::path::Path;
 /// - Removes leading/trailing whitespace and dots
 /// - Limits the filename length
 pub fn sanitize_filename(raw: &str) -> String {
-    let mut result = raw
-        .replace('/', "")
-        .replace('\\', "")
-        .replace('\0', "")
-        .replace("..", "");
+    let mut result = raw.replace(['/', '\\', '\0'], "").replace("..", "");
 
     // Remove leading/trailing whitespace and dots.
     result = result.trim().trim_matches('.').to_string();
@@ -44,7 +40,7 @@ pub fn validate_cache_path(cache_dir: &Path, file_path: &Path) -> bool {
         match component {
             std::path::Component::ParentDir => return false,
             std::path::Component::RootDir => return false,
-            _ => {}
+            _ => {},
         }
     }
 

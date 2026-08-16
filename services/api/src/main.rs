@@ -7,10 +7,10 @@ mod routes;
 
 use std::sync::Arc;
 
-use app::{AppState, build_app};
+use app::{build_app, AppState};
 use config::ApiServiceConfig;
 use ornix_config::loader::load_config;
-use ornix_observability::tracing_setup::{TracingConfig, init_tracing};
+use ornix_observability::tracing_setup::{init_tracing, TracingConfig};
 
 /// Entry point for the Ornix API server.
 ///
@@ -62,10 +62,7 @@ async fn main() -> anyhow::Result<()> {
     }
 
     // ── 4. Build Application State ─────────────────────────────────────
-    let state = AppState {
-        db_pool,
-        config: Arc::new(service_config.clone()),
-    };
+    let state = AppState { db_pool, config: Arc::new(service_config.clone()) };
 
     // ── 5. Build Axum App ──────────────────────────────────────────────
     let app = build_app(state);
@@ -79,9 +76,7 @@ async fn main() -> anyhow::Result<()> {
     );
 
     // ── 6. Serve with Graceful Shutdown ────────────────────────────────
-    axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown_signal())
-        .await?;
+    axum::serve(listener, app).with_graceful_shutdown(shutdown_signal()).await?;
 
     tracing::info!("Ornix API server shut down gracefully");
     Ok(())
@@ -90,9 +85,7 @@ async fn main() -> anyhow::Result<()> {
 /// Wait for a CTRL+C or SIGTERM signal to trigger graceful shutdown.
 async fn shutdown_signal() {
     let ctrl_c = async {
-        tokio::signal::ctrl_c()
-            .await
-            .expect("failed to install CTRL+C handler");
+        tokio::signal::ctrl_c().await.expect("failed to install CTRL+C handler");
     };
 
     #[cfg(unix)]

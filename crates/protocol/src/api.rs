@@ -16,32 +16,17 @@ pub struct ApiResponse<T> {
 impl<T> ApiResponse<T> {
     /// Create a successful response.
     pub fn ok(data: T) -> Self {
-        Self {
-            success: true,
-            data: Some(data),
-            error: None,
-            request_id: None,
-        }
+        Self { success: true, data: Some(data), error: None, request_id: None }
     }
 
     /// Create a successful response with a request ID.
     pub fn ok_with_request_id(data: T, request_id: String) -> Self {
-        Self {
-            success: true,
-            data: Some(data),
-            error: None,
-            request_id: Some(request_id),
-        }
+        Self { success: true, data: Some(data), error: None, request_id: Some(request_id) }
     }
 
     /// Create an error response.
     pub fn err(error: crate::error::ErrorBody) -> Self {
-        Self {
-            success: false,
-            data: None,
-            error: Some(error),
-            request_id: None,
-        }
+        Self { success: false, data: None, error: Some(error), request_id: None }
     }
 }
 
@@ -69,13 +54,7 @@ impl<T> PaginatedResponse<T> {
             ((total_count as f64) / (per_page as f64)).ceil() as u32
         };
 
-        Self {
-            items,
-            total_count,
-            page,
-            per_page,
-            total_pages,
-        }
+        Self { items, total_count, page, per_page, total_pages }
     }
 
     /// Whether there is a next page.
@@ -102,10 +81,7 @@ pub struct PaginationParams {
 
 impl Default for PaginationParams {
     fn default() -> Self {
-        Self {
-            page: 1,
-            per_page: 20,
-        }
+        Self { page: 1, per_page: 20 }
     }
 }
 
@@ -134,15 +110,12 @@ pub struct SortParams {
 /// The direction of a sort.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
+#[derive(Default)]
 pub enum SortDirection {
     /// Ascending order.
+    #[default]
     Asc,
     /// Descending order.
     Desc,
 }
 
-impl Default for SortDirection {
-    fn default() -> Self {
-        Self::Asc
-    }
-}

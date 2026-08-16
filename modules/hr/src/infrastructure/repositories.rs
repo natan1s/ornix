@@ -1,10 +1,10 @@
-use uuid::Uuid;
 use sqlx::PgPool;
 use sqlx::Row;
+use uuid::Uuid;
 
-use crate::domain::*;
 use crate::application::HrError;
 use crate::application::HrResult;
+use crate::domain::*;
 
 fn db_err(e: sqlx::Error) -> HrError {
     HrError::Database(e.to_string())
@@ -12,7 +12,8 @@ fn db_err(e: sqlx::Error) -> HrError {
 
 fn row_to_employee(row: &sqlx::postgres::PgRow) -> Result<Employee, HrError> {
     let status_str: String = row.try_get("status").map_err(|e| HrError::Database(e.to_string()))?;
-    let status = serde_json::from_str(&format!("\"{}\"", status_str)).unwrap_or(EmployeeStatus::Active);
+    let status =
+        serde_json::from_str(&format!("\"{}\"", status_str)).unwrap_or(EmployeeStatus::Active);
     Ok(Employee {
         id: row.try_get("id").map_err(|e| HrError::Database(e.to_string()))?,
         tenant_id: row.try_get("tenant_id").map_err(|e| HrError::Database(e.to_string()))?,
@@ -21,10 +22,14 @@ fn row_to_employee(row: &sqlx::postgres::PgRow) -> Result<Employee, HrError> {
         last_name: row.try_get("last_name").map_err(|e| HrError::Database(e.to_string()))?,
         email: row.try_get("email").map_err(|e| HrError::Database(e.to_string()))?,
         phone: row.try_get("phone").map_err(|e| HrError::Database(e.to_string()))?,
-        department_id: row.try_get("department_id").map_err(|e| HrError::Database(e.to_string()))?,
+        department_id: row
+            .try_get("department_id")
+            .map_err(|e| HrError::Database(e.to_string()))?,
         position: row.try_get("position").map_err(|e| HrError::Database(e.to_string()))?,
         hire_date: row.try_get("hire_date").map_err(|e| HrError::Database(e.to_string()))?,
-        termination_date: row.try_get("termination_date").map_err(|e| HrError::Database(e.to_string()))?,
+        termination_date: row
+            .try_get("termination_date")
+            .map_err(|e| HrError::Database(e.to_string()))?,
         status,
     })
 }
@@ -42,10 +47,13 @@ fn row_to_department(row: &sqlx::postgres::PgRow) -> Result<Department, HrError>
 }
 
 fn row_to_leave_request(row: &sqlx::postgres::PgRow) -> Result<LeaveRequest, HrError> {
-    let leave_type_str: String = row.try_get("leave_type").map_err(|e| HrError::Database(e.to_string()))?;
-    let leave_type = serde_json::from_str(&format!("\"{}\"", leave_type_str)).unwrap_or(LeaveType::Annual);
+    let leave_type_str: String =
+        row.try_get("leave_type").map_err(|e| HrError::Database(e.to_string()))?;
+    let leave_type =
+        serde_json::from_str(&format!("\"{}\"", leave_type_str)).unwrap_or(LeaveType::Annual);
     let status_str: String = row.try_get("status").map_err(|e| HrError::Database(e.to_string()))?;
-    let status = serde_json::from_str(&format!("\"{}\"", status_str)).unwrap_or(LeaveRequestStatus::Pending);
+    let status =
+        serde_json::from_str(&format!("\"{}\"", status_str)).unwrap_or(LeaveRequestStatus::Pending);
     Ok(LeaveRequest {
         id: row.try_get("id").map_err(|e| HrError::Database(e.to_string()))?,
         tenant_id: row.try_get("tenant_id").map_err(|e| HrError::Database(e.to_string()))?,
@@ -61,24 +69,33 @@ fn row_to_leave_request(row: &sqlx::postgres::PgRow) -> Result<LeaveRequest, HrE
 
 fn row_to_attendance(row: &sqlx::postgres::PgRow) -> Result<AttendanceRecord, HrError> {
     let status_str: String = row.try_get("status").map_err(|e| HrError::Database(e.to_string()))?;
-    let status = serde_json::from_str(&format!("\"{}\"", status_str)).unwrap_or(AttendanceStatus::Present);
+    let status =
+        serde_json::from_str(&format!("\"{}\"", status_str)).unwrap_or(AttendanceStatus::Present);
     Ok(AttendanceRecord {
         id: row.try_get("id").map_err(|e| HrError::Database(e.to_string()))?,
         tenant_id: row.try_get("tenant_id").map_err(|e| HrError::Database(e.to_string()))?,
         employee_id: row.try_get("employee_id").map_err(|e| HrError::Database(e.to_string()))?,
         date: row.try_get("date").map_err(|e| HrError::Database(e.to_string()))?,
-        check_in_time: row.try_get("check_in_time").map_err(|e| HrError::Database(e.to_string()))?,
-        check_out_time: row.try_get("check_out_time").map_err(|e| HrError::Database(e.to_string()))?,
+        check_in_time: row
+            .try_get("check_in_time")
+            .map_err(|e| HrError::Database(e.to_string()))?,
+        check_out_time: row
+            .try_get("check_out_time")
+            .map_err(|e| HrError::Database(e.to_string()))?,
         status,
         notes: row.try_get("notes").map_err(|e| HrError::Database(e.to_string()))?,
     })
 }
 
 #[derive(Clone)]
-pub struct EmployeeRepository { pool: PgPool }
+pub struct EmployeeRepository {
+    pool: PgPool,
+}
 
 impl EmployeeRepository {
-    pub fn new(pool: PgPool) -> Self { Self { pool } }
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
 
     pub async fn create(&self, employee: &Employee) -> HrResult<()> {
         sqlx::query(r#"INSERT INTO hr_employees (id, tenant_id, user_id, first_name, last_name, email, phone, department_id, position, hire_date, termination_date, status) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)"#,
@@ -106,17 +123,25 @@ impl EmployeeRepository {
     }
 
     pub async fn delete(&self, id: Uuid, tenant_id: Uuid) -> HrResult<()> {
-        sqlx::query("DELETE FROM hr_employees WHERE id = $1 AND tenant_id = $2").bind(id).bind(tenant_id)
-            .execute(&self.pool).await.map_err(db_err)?;
+        sqlx::query("DELETE FROM hr_employees WHERE id = $1 AND tenant_id = $2")
+            .bind(id)
+            .bind(tenant_id)
+            .execute(&self.pool)
+            .await
+            .map_err(db_err)?;
         Ok(())
     }
 }
 
 #[derive(Clone)]
-pub struct DepartmentRepository { pool: PgPool }
+pub struct DepartmentRepository {
+    pool: PgPool,
+}
 
 impl DepartmentRepository {
-    pub fn new(pool: PgPool) -> Self { Self { pool } }
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
 
     pub async fn create(&self, department: &Department) -> HrResult<()> {
         sqlx::query(r#"INSERT INTO hr_departments (id, tenant_id, name, code, parent_id, manager_id, is_active) VALUES ($1, $2, $3, $4, $5, $6, $7)"#,
@@ -141,10 +166,14 @@ impl DepartmentRepository {
 }
 
 #[derive(Clone)]
-pub struct LeaveRequestRepository { pool: PgPool }
+pub struct LeaveRequestRepository {
+    pool: PgPool,
+}
 
 impl LeaveRequestRepository {
-    pub fn new(pool: PgPool) -> Self { Self { pool } }
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
 
     pub async fn create(&self, request: &LeaveRequest) -> HrResult<()> {
         sqlx::query(r#"INSERT INTO hr_leave_requests (id, tenant_id, employee_id, leave_type, start_date, end_date, status, reason, approved_by) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)"#,
@@ -170,10 +199,14 @@ impl LeaveRequestRepository {
 }
 
 #[derive(Clone)]
-pub struct AttendanceRepository { pool: PgPool }
+pub struct AttendanceRepository {
+    pool: PgPool,
+}
 
 impl AttendanceRepository {
-    pub fn new(pool: PgPool) -> Self { Self { pool } }
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
 
     pub async fn create(&self, record: &AttendanceRecord) -> HrResult<()> {
         sqlx::query(r#"INSERT INTO hr_attendance (id, tenant_id, employee_id, date, check_in_time, check_out_time, status, notes) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)"#,
@@ -184,7 +217,12 @@ impl AttendanceRepository {
         Ok(())
     }
 
-    pub async fn find_by_employee_date(&self, tenant_id: Uuid, employee_id: Uuid, date: chrono::NaiveDate) -> HrResult<Option<AttendanceRecord>> {
+    pub async fn find_by_employee_date(
+        &self,
+        tenant_id: Uuid,
+        employee_id: Uuid,
+        date: chrono::NaiveDate,
+    ) -> HrResult<Option<AttendanceRecord>> {
         let row = sqlx::query(r#"SELECT id, tenant_id, employee_id, date, check_in_time, check_out_time, status, notes FROM hr_attendance WHERE tenant_id = $1 AND employee_id = $2 AND date = $3"#,
         ).bind(tenant_id).bind(employee_id).bind(date).fetch_optional(&self.pool).await.map_err(db_err)?;
         row.map(|r| row_to_attendance(&r)).transpose()

@@ -14,15 +14,13 @@ pub struct Sku {
 }
 
 impl Sku {
-    pub fn new(tenant_id: Uuid, product_id: Uuid, code: String, attributes: serde_json::Value) -> Self {
-        Self {
-            id: Uuid::new_v4(),
-            tenant_id,
-            product_id,
-            code,
-            attributes,
-            is_active: true,
-        }
+    pub fn new(
+        tenant_id: Uuid,
+        product_id: Uuid,
+        code: String,
+        attributes: serde_json::Value,
+    ) -> Self {
+        Self { id: Uuid::new_v4(), tenant_id, product_id, code, attributes, is_active: true }
     }
 
     pub fn with_attributes(mut self, attrs: serde_json::Value) -> Self {

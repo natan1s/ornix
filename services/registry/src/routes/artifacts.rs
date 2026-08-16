@@ -1,7 +1,7 @@
 use axum::extract::{Multipart, Path, State};
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
-use axum::{Json, Router, routing::get};
+use axum::{routing::get, Json, Router};
 use serde::Serialize;
 use uuid::Uuid;
 
@@ -31,9 +31,7 @@ pub struct ArtifactResponse {
 }
 
 /// List artifacts for a release.
-async fn list_artifacts(
-    State(_state): State<AppState>,
-) -> impl IntoResponse {
+async fn list_artifacts(State(_state): State<AppState>) -> impl IntoResponse {
     // TODO: Implement artifact listing.
     let artifacts: Vec<ArtifactResponse> = vec![];
     Json(artifacts)

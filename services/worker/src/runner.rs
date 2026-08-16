@@ -13,10 +13,12 @@ use crate::jobs::{Job, JobDescriptor, JobResult};
 /// the configured maximum number of attempts.
 pub struct JobRunner {
     /// The worker configuration.
+    #[allow(dead_code)]
     config: WorkerConfig,
     /// Registry of job handlers by job type name.
     handlers: HashMap<String, Arc<dyn Job>>,
     /// Semaphore to limit concurrent job execution.
+    #[allow(dead_code)]
     semaphore: Semaphore,
 }
 
@@ -24,11 +26,7 @@ impl JobRunner {
     /// Create a new job runner with the given configuration.
     pub fn new(config: WorkerConfig) -> Self {
         let max_concurrency = config.max_concurrency;
-        Self {
-            config,
-            handlers: HashMap::new(),
-            semaphore: Semaphore::new(max_concurrency),
-        }
+        Self { config, handlers: HashMap::new(), semaphore: Semaphore::new(max_concurrency) }
     }
 
     /// Register a job handler.
@@ -42,6 +40,7 @@ impl JobRunner {
     ///
     /// This acquires a semaphore permit, dispatches the job to the
     /// appropriate handler, and handles retries.
+    #[allow(dead_code)]
     pub async fn execute(&self, descriptor: JobDescriptor) -> JobResult {
         let handler = match self.handlers.get(&descriptor.job_type) {
             Some(h) => h.clone(),
@@ -55,15 +54,11 @@ impl JobRunner {
                     "no handler for job type: {}",
                     descriptor.job_type
                 ));
-            }
+            },
         };
 
         // Acquire a permit to limit concurrency.
-        let _permit = self
-            .semaphore
-            .acquire()
-            .await
-            .expect("semaphore not closed");
+        let _permit = self.semaphore.acquire().await.expect("semaphore not closed");
 
         tracing::info!(
             job_id = %descriptor.id,
@@ -81,7 +76,7 @@ impl JobRunner {
                     job_type = %descriptor.job_type,
                     "job completed successfully"
                 );
-            }
+            },
             JobResult::Retry { error, delay_secs } => {
                 tracing::warn!(
                     job_id = %descriptor.id,
@@ -92,7 +87,7 @@ impl JobRunner {
                     delay_secs = %delay_secs,
                     "job failed, will retry"
                 );
-            }
+            },
             JobResult::Failed(error) => {
                 tracing::error!(
                     job_id = %descriptor.id,
@@ -100,7 +95,7 @@ impl JobRunner {
                     error = %error,
                     "job failed permanently"
                 );
-            }
+            },
         }
 
         result

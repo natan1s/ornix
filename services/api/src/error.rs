@@ -5,6 +5,7 @@ use thiserror::Error;
 
 /// API error type that can be converted into HTTP responses.
 #[derive(Debug, Error)]
+#[allow(dead_code)]
 pub enum ApiError {
     /// The requested resource was not found.
     #[error("not found: {0}")]
@@ -104,10 +105,7 @@ impl IntoResponse for ApiError {
         let status = self.status_code();
         let body = ErrorBody {
             success: false,
-            error: ErrorDetail {
-                code: self.error_code().to_string(),
-                message: self.to_string(),
-            },
+            error: ErrorDetail { code: self.error_code().to_string(), message: self.to_string() },
         };
 
         tracing::warn!(

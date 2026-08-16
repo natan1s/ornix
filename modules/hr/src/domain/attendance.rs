@@ -24,11 +24,7 @@ pub struct AttendanceRecord {
 }
 
 impl AttendanceRecord {
-    pub fn new(
-        tenant_id: Uuid,
-        employee_id: Uuid,
-        date: chrono::NaiveDate,
-    ) -> Self {
+    pub fn new(tenant_id: Uuid, employee_id: Uuid, date: chrono::NaiveDate) -> Self {
         Self {
             id: Uuid::new_v4(),
             tenant_id,
@@ -85,7 +81,7 @@ impl AttendanceRecord {
                 let check_in_dt = chrono::NaiveDateTime::new(self.date, check_in);
                 let check_out_dt = chrono::NaiveDateTime::new(self.date, check_out);
                 Some(check_out_dt - check_in_dt)
-            }
+            },
             _ => None,
         }
     }

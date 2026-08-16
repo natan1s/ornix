@@ -1,5 +1,5 @@
+use super::{Job, JobResult};
 use async_trait::async_trait;
-use super::{JobResult, Job};
 
 /// Email sending job (placeholder).
 ///
@@ -14,10 +14,7 @@ impl Job for EmailJob {
     }
 
     async fn execute(&self, payload: &[u8]) -> JobResult {
-        tracing::info!(
-            payload_size = payload.len(),
-            "email job executed (stub)"
-        );
+        tracing::info!(payload_size = payload.len(), "email job executed (stub)");
 
         // TODO: Implement email sending:
         // 1. Deserialize the email payload (to, subject, body, etc.).

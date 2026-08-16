@@ -1,6 +1,6 @@
 use async_trait::async_trait;
 
-use super::{JobResult, Job};
+use super::{Job, JobResult};
 use crate::config::WorkerConfig;
 
 /// Outbox event publisher job.
@@ -11,6 +11,7 @@ use crate::config::WorkerConfig;
 /// unavailable.
 pub struct OutboxPublisherJob {
     /// The worker configuration.
+    #[allow(dead_code)]
     config: WorkerConfig,
 }
 
@@ -68,10 +69,7 @@ pub async fn poll_outbox(config: &WorkerConfig) -> anyhow::Result<()> {
 
     tracing::info!("connected to NATS for outbox publishing");
 
-    let _subject_prefix = config
-        .nats_subject_prefix
-        .as_deref()
-        .unwrap_or("ornix");
+    let _subject_prefix = config.nats_subject_prefix.as_deref().unwrap_or("ornix");
 
     loop {
         // TODO: Query the outbox table for pending events.

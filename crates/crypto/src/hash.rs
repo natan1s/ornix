@@ -55,18 +55,12 @@ pub enum ChecksumAlgorithm {
 impl FileChecksum {
     /// Create a new SHA-256 checksum from raw data.
     pub fn from_sha256(data: &[u8]) -> Self {
-        Self {
-            algorithm: ChecksumAlgorithm::Sha256,
-            digest: sha256(data),
-        }
+        Self { algorithm: ChecksumAlgorithm::Sha256, digest: sha256(data) }
     }
 
     /// Create a new BLAKE3 checksum from raw data.
     pub fn from_blake3(data: &[u8]) -> Self {
-        Self {
-            algorithm: ChecksumAlgorithm::Blake3,
-            digest: blake3(data),
-        }
+        Self { algorithm: ChecksumAlgorithm::Blake3, digest: blake3(data) }
     }
 
     /// Verify this checksum against the provided data.
@@ -76,7 +70,7 @@ impl FileChecksum {
             ChecksumAlgorithm::Blake3 => {
                 let actual = blake3(data);
                 constant_time_eq(&actual, &self.digest)
-            }
+            },
         }
     }
 
@@ -94,9 +88,7 @@ pub struct Sha256Hasher {
 impl Sha256Hasher {
     /// Create a new hasher.
     pub fn new() -> Self {
-        Self {
-            context: Context::new(&digest::SHA256),
-        }
+        Self { context: Context::new(&digest::SHA256) }
     }
 
     /// Feed a chunk of data into the hasher.

@@ -22,6 +22,7 @@ pub trait ScheduledJob: Send + Sync {
 
 /// Result of a scheduled job execution.
 #[derive(Debug)]
+#[allow(dead_code)]
 pub enum ScheduledJobResult {
     /// The job completed successfully.
     Ok,

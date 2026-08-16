@@ -42,10 +42,7 @@ pub struct IdempotencyTracker {
 impl IdempotencyTracker {
     /// Create a new idempotency tracker.
     pub fn new(max_age_hours: u32) -> Self {
-        Self {
-            entries: HashMap::new(),
-            max_age_hours,
-        }
+        Self { entries: HashMap::new(), max_age_hours }
     }
 
     /// Check whether an operation with the given key has already been processed.

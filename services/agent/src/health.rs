@@ -42,7 +42,7 @@ pub async fn send_health_report(
         version: config.agent_version.clone(),
         hostname: config.hostname.clone(),
         metrics: SystemMetrics {
-            cpu_usage_percent: 0.0,   // TODO: Read from system
+            cpu_usage_percent: 0.0,    // TODO: Read from system
             memory_usage_percent: 0.0, // TODO: Read from system
             disk_usage_percent: 0.0,   // TODO: Read from system
             active_connections: 0,     // TODO: Read from system
@@ -72,10 +72,7 @@ pub async fn send_health_report(
         .map_err(|e| HealthReportError::NetworkError(e.to_string()))?;
 
     if !response.status().is_success() {
-        tracing::warn!(
-            status = response.status().as_u16(),
-            "health report submission failed"
-        );
+        tracing::warn!(status = response.status().as_u16(), "health report submission failed");
     }
 
     Ok(())
@@ -83,6 +80,7 @@ pub async fn send_health_report(
 
 /// Errors that can occur during health reporting.
 #[derive(Debug, thiserror::Error)]
+#[allow(dead_code)]
 pub enum HealthReportError {
     /// A network error occurred.
     #[error("network error: {0}")]

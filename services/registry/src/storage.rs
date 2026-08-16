@@ -2,6 +2,7 @@ use thiserror::Error;
 
 /// Errors that can occur during artifact storage operations.
 #[derive(Debug, Error)]
+#[allow(dead_code)]
 pub enum StorageError {
     /// The S3 upload failed.
     #[error("S3 upload failed: {0}")]
@@ -35,6 +36,7 @@ pub enum StorageError {
 /// `ornix_storage::s3` module. For now, it provides a skeleton
 /// that logs operations.
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 pub struct ArtifactStorage {
     /// The S3 bucket name.
     bucket: String,
@@ -47,11 +49,7 @@ pub struct ArtifactStorage {
 impl ArtifactStorage {
     /// Create a new artifact storage instance.
     pub fn new(bucket: String, endpoint_url: Option<String>, region: String) -> Self {
-        Self {
-            bucket,
-            endpoint_url,
-            region,
-        }
+        Self { bucket, endpoint_url, region }
     }
 
     /// Upload an artifact to S3.
@@ -60,6 +58,7 @@ impl ArtifactStorage {
     /// 1. Validate the artifact size and checksum.
     /// 2. Upload the artifact to the S3 bucket.
     /// 3. Return the S3 object key.
+    #[allow(dead_code)]
     pub async fn upload(
         &self,
         key: &str,
@@ -86,6 +85,7 @@ impl ArtifactStorage {
     /// 1. Fetch the artifact from S3.
     /// 2. Verify the checksum.
     /// 3. Return the raw bytes.
+    #[allow(dead_code)]
     pub async fn download(&self, key: &str) -> Result<Vec<u8>, StorageError> {
         tracing::info!(
             bucket = %self.bucket,
@@ -98,6 +98,7 @@ impl ArtifactStorage {
     }
 
     /// Delete an artifact from S3.
+    #[allow(dead_code)]
     pub async fn delete(&self, key: &str) -> Result<(), StorageError> {
         tracing::info!(
             bucket = %self.bucket,
@@ -113,7 +114,12 @@ impl ArtifactStorage {
     ///
     /// This allows clients to download artifacts directly from S3
     /// without going through the registry server.
-    pub async fn presign_url(&self, key: &str, expires_in_secs: u64) -> Result<String, StorageError> {
+    #[allow(dead_code)]
+    pub async fn presign_url(
+        &self,
+        key: &str,
+        expires_in_secs: u64,
+    ) -> Result<String, StorageError> {
         tracing::info!(
             bucket = %self.bucket,
             key = %key,
@@ -133,6 +139,7 @@ impl ArtifactStorage {
     }
 
     /// Get the bucket name.
+    #[allow(dead_code)]
     pub fn bucket(&self) -> &str {
         &self.bucket
     }

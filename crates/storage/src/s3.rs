@@ -58,17 +58,14 @@ impl S3Client {
 
     /// Create a new S3 client from config, building the SDK client internally.
     pub async fn from_config(config: S3Config) -> Result<Self, S3Error> {
-        let mut builder = aws_sdk_s3::Config::builder().region(aws_sdk_s3::config::Region::new(
-            config.region.clone(),
-        ));
+        let mut builder = aws_sdk_s3::Config::builder()
+            .region(aws_sdk_s3::config::Region::new(config.region.clone()));
 
         if let Some(endpoint) = &config.endpoint_url {
-            builder = builder
-                .endpoint_url(endpoint)
-                .force_path_style(true);
+            builder = builder.endpoint_url(endpoint).force_path_style(true);
         }
 
-        let sdk_config = aws_sdk_s3::Config::from(builder.build());
+        let sdk_config = builder.build();
         let client = Client::from_conf(sdk_config);
         Ok(Self { client, config })
     }
@@ -104,20 +101,16 @@ impl S3Client {
     pub async fn download_system_file(&self, file_id: Uuid) -> Result<Vec<u8>, S3Error> {
         let key = format!("system/{}", file_id);
 
-        let output = self
-            .client
-            .get_object()
-            .bucket(&self.config.bucket)
-            .key(&key)
-            .send()
-            .await
-            .map_err(|e| {
-                if e.to_string().contains("NoSuchKey") || e.to_string().contains("404") {
-                    S3Error::NotFound(key.clone())
-                } else {
-                    S3Error::DownloadFailed(e.to_string())
-                }
-            })?;
+        let output =
+            self.client.get_object().bucket(&self.config.bucket).key(&key).send().await.map_err(
+                |e| {
+                    if e.to_string().contains("NoSuchKey") || e.to_string().contains("404") {
+                        S3Error::NotFound(key.clone())
+                    } else {
+                        S3Error::DownloadFailed(e.to_string())
+                    }
+                },
+            )?;
 
         let bytes = output
             .body

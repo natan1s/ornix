@@ -6,6 +6,7 @@ pub struct AgentConfig {
     /// The control plane URL for registration and communication.
     pub control_plane_url: String,
     /// The registry URL for downloading artifacts.
+    #[allow(dead_code)]
     pub registry_url: String,
     /// Whether tracing is enabled.
     pub tracing_enabled: bool,
@@ -22,8 +23,10 @@ pub struct AgentConfig {
     /// How often to run the reconciliation loop (in seconds).
     pub reconcile_interval_secs: u64,
     /// The local directory for storing downloaded artifacts.
+    #[allow(dead_code)]
     pub artifact_dir: String,
     /// The local directory for storing agent state.
+    #[allow(dead_code)]
     pub state_dir: String,
 }
 

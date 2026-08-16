@@ -21,11 +21,7 @@ pub struct SyncOptions {
 
 impl Default for SyncOptions {
     fn default() -> Self {
-        Self {
-            batch_size: 100,
-            compress: false,
-            wifi_only: false,
-        }
+        Self { batch_size: 100, compress: false, wifi_only: false }
     }
 }
 

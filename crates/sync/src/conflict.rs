@@ -59,10 +59,7 @@ impl ConflictDetector {
 ///
 /// A conflict exists when the client's expected version does not match
 /// the server's current version for the entity.
-pub fn detect_conflict(
-    operation: &SyncOperation,
-    server_version: u64,
-) -> Option<SyncConflict> {
+pub fn detect_conflict(operation: &SyncOperation, server_version: u64) -> Option<SyncConflict> {
     if operation.entity_version != server_version {
         Some(SyncConflict {
             operation: operation.clone(),
@@ -91,11 +88,11 @@ pub fn resolve_conflict(
             // In a full implementation, this would perform a field-level merge.
             // For now, we prefer the server version as a safe default.
             conflict.server_data.clone()
-        }
+        },
         ConflictResolution::Manual => {
             // Manual resolution requires user input; return the server data
             // as a placeholder until the user decides.
             conflict.server_data.clone()
-        }
+        },
     }
 }

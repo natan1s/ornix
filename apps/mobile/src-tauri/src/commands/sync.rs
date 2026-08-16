@@ -81,11 +81,11 @@ pub async fn trigger_sync(app: AppHandle) -> Result<SyncStatus, String> {
                 // Clear the offline queue on successful sync
                 let mut queue = state.offline_queue.lock().await;
                 queue.clear();
-            }
+            },
             Err(e) => {
                 status.state = "error".to_string();
                 status.error = Some(e);
-            }
+            },
         }
 
         Ok(status.clone())

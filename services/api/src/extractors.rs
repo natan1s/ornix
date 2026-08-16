@@ -11,6 +11,7 @@ use crate::error::ApiError;
 /// This extractor requires a valid JWT in the `Authorization` header.
 /// If the token is missing or invalid, the request is rejected with 401.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[allow(dead_code)]
 pub struct AuthIdentity {
     /// The authenticated user's ID.
     pub user_id: Uuid,
@@ -44,6 +45,7 @@ pub enum AuthMethod {
 /// (typically by the auth middleware). It resolves the full tenant
 /// context including isolation level and schema information.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[allow(dead_code)]
 pub struct TenantContext {
     /// The tenant ID.
     pub tenant_id: Uuid,
@@ -66,6 +68,7 @@ impl RequestId {
     }
 
     /// Get the inner string.
+    #[allow(dead_code)]
     pub fn as_str(&self) -> &str {
         &self.0
     }
@@ -87,13 +90,9 @@ where
 
     async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
         // Extract the Authorization header.
-        let auth_identity = parts
-            .extensions
-            .get::<AuthIdentity>()
-            .cloned()
-            .ok_or_else(|| {
-                ApiError::Unauthorized("missing authentication credentials".to_string())
-            })?;
+        let auth_identity = parts.extensions.get::<AuthIdentity>().cloned().ok_or_else(|| {
+            ApiError::Unauthorized("missing authentication credentials".to_string())
+        })?;
 
         Ok(auth_identity)
     }
@@ -107,9 +106,11 @@ where
 
     async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
         // The tenant context is set by the tenant middleware after auth.
-        let tenant_ctx = parts.extensions.get::<TenantContext>().cloned().ok_or_else(
-            || ApiError::TenantError("tenant context not available".to_string()),
-        )?;
+        let tenant_ctx = parts
+            .extensions
+            .get::<TenantContext>()
+            .cloned()
+            .ok_or_else(|| ApiError::TenantError("tenant context not available".to_string()))?;
 
         Ok(tenant_ctx)
     }
@@ -123,28 +124,23 @@ where
 
     async fn from_request_parts(parts: &mut Parts, _state: &S) -> Result<Self, Self::Rejection> {
         // The request ID is set by the request ID middleware.
-        let request_id = parts
-            .extensions
-            .get::<RequestId>()
-            .cloned()
-            .unwrap_or_else(RequestId::new);
+        let request_id =
+            parts.extensions.get::<RequestId>().cloned().unwrap_or_else(RequestId::new);
 
         Ok(request_id)
     }
 }
 
 /// Extract the bearer token from the Authorization header.
+#[allow(dead_code)]
 pub fn extract_bearer_token(headers: &HeaderMap) -> Option<&str> {
     let auth_header = headers.get("authorization")?;
     let value = auth_header.to_str().ok()?;
-    if value.starts_with("Bearer ") {
-        Some(&value[7..])
-    } else {
-        None
-    }
+    value.strip_prefix("Bearer ")
 }
 
 /// Extract the API key from the X-API-Key header.
+#[allow(dead_code)]
 pub fn extract_api_key(headers: &HeaderMap) -> Option<&str> {
     headers.get("x-api-key").and_then(|v| v.to_str().ok())
 }

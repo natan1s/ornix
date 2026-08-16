@@ -26,10 +26,7 @@ pub enum TransactionError {
 ///     Ok(())
 /// })).await?;
 /// ```
-pub async fn with_transaction<F, T, E>(
-    pool: &PgPool,
-    f: F,
-) -> Result<T, TransactionError>
+pub async fn with_transaction<F, T, E>(pool: &PgPool, f: F) -> Result<T, TransactionError>
 where
     F: for<'a> FnOnce(
         &'a mut sqlx::Transaction<'_, Postgres>,
@@ -38,10 +35,7 @@ where
     >,
     E: Into<TransactionError> + Send,
 {
-    let mut tx = pool
-        .begin()
-        .await
-        .map_err(TransactionError::Failed)?;
+    let mut tx = pool.begin().await.map_err(TransactionError::Failed)?;
 
     let result = f(&mut tx).await.map_err(Into::into)?;
 
@@ -51,10 +45,7 @@ where
 }
 
 /// Execute a closure within a read-only transaction.
-pub async fn with_read_transaction<F, T, E>(
-    pool: &PgPool,
-    f: F,
-) -> Result<T, TransactionError>
+pub async fn with_read_transaction<F, T, E>(pool: &PgPool, f: F) -> Result<T, TransactionError>
 where
     F: for<'a> FnOnce(
         &'a mut sqlx::Transaction<'_, Postgres>,
@@ -63,10 +54,7 @@ where
     >,
     E: Into<TransactionError> + Send,
 {
-    let mut tx = pool
-        .begin()
-        .await
-        .map_err(TransactionError::Failed)?;
+    let mut tx = pool.begin().await.map_err(TransactionError::Failed)?;
 
     // Set transaction to read-only
     sqlx::query("SET TRANSACTION READ ONLY")

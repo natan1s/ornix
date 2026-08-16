@@ -17,12 +17,7 @@ pub struct Stock {
 }
 
 impl Stock {
-    pub fn new(
-        tenant_id: Uuid,
-        product_id: Uuid,
-        warehouse_id: Uuid,
-        location_id: Uuid,
-    ) -> Self {
+    pub fn new(tenant_id: Uuid, product_id: Uuid, warehouse_id: Uuid, location_id: Uuid) -> Self {
         Self {
             id: Uuid::new_v4(),
             tenant_id,

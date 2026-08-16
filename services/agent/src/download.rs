@@ -5,6 +5,7 @@ use crate::config::AgentConfig;
 
 /// Errors that can occur during artifact download.
 #[derive(Debug, Error)]
+#[allow(dead_code)]
 pub enum DownloadError {
     /// The artifact was not found in the registry.
     #[error("artifact not found: {0}")]
@@ -32,6 +33,7 @@ pub enum DownloadError {
 /// This downloads the artifact for the given release version and
 /// saves it to the local artifact directory. The download is
 /// verified against the expected checksum.
+#[allow(dead_code)]
 pub async fn download_artifact(
     config: &AgentConfig,
     release_id: Uuid,
@@ -55,16 +57,14 @@ pub async fn download_artifact(
         .map_err(|e| DownloadError::NetworkError(e.to_string()))?;
 
     // Get the artifact info first.
-    let artifact_info = client
-        .get_artifact(release_id, artifact_name)
-        .await
-        .map_err(|e| match e {
+    let artifact_info =
+        client.get_artifact(release_id, artifact_name).await.map_err(|e| match e {
             ornix_registry_client::client::RegistryError::NotFound(_) => {
                 DownloadError::NotFound(artifact_name.to_string())
-            }
+            },
             ornix_registry_client::client::RegistryError::NetworkError(msg) => {
                 DownloadError::NetworkError(msg)
-            }
+            },
             other => DownloadError::NetworkError(other.to_string()),
         })?;
 

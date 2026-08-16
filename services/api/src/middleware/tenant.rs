@@ -9,6 +9,7 @@ use uuid::Uuid;
 /// tenant middleware resolves the full tenant context including
 /// isolation level and schema information.
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 pub struct TenantContext {
     /// The tenant ID.
     pub tenant_id: Uuid,

@@ -107,8 +107,7 @@ impl Employee {
     }
 
     pub fn tenure_days(&self) -> Option<i64> {
-        let end = self.termination_date
-            .unwrap_or(chrono::Local::now().date_naive());
+        let end = self.termination_date.unwrap_or(chrono::Local::now().date_naive());
         (end - self.hire_date).num_days().into()
     }
 

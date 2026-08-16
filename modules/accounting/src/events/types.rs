@@ -62,11 +62,7 @@ pub struct JournalEntryVoided {
 
 impl JournalEntryVoided {
     pub fn new(entry: &JournalEntry) -> Self {
-        Self {
-            entry_id: entry.id,
-            tenant_id: entry.tenant_id,
-            occurred_at: Utc::now(),
-        }
+        Self { entry_id: entry.id, tenant_id: entry.tenant_id, occurred_at: Utc::now() }
     }
 }
 
@@ -80,12 +76,7 @@ pub struct LedgerUpdated {
 
 impl LedgerUpdated {
     pub fn new(account_id: Uuid, tenant_id: Uuid, journal_entry_id: Uuid) -> Self {
-        Self {
-            account_id,
-            tenant_id,
-            journal_entry_id,
-            occurred_at: Utc::now(),
-        }
+        Self { account_id, tenant_id, journal_entry_id, occurred_at: Utc::now() }
     }
 }
 

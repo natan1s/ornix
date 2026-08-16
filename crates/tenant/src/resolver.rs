@@ -29,7 +29,7 @@ impl TenantResolver for JwtTenantResolver {
     fn resolve_from_token(&self, token: &str) -> TenantResult<TenantContext> {
         // In production, decode the JWT and extract the tenant_id claim.
         // This is a structural stub.
-        use jsonwebtoken::{decode, DecodingKey, Validation, Algorithm};
+        use jsonwebtoken::{decode, Algorithm, DecodingKey, Validation};
 
         let validation = Validation::new(Algorithm::HS256);
         let token_data = decode::<serde_json::Value>(

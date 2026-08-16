@@ -1,7 +1,7 @@
 use axum::extract::{Query, State};
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
-use axum::{Json, routing::get, Router};
+use axum::{routing::get, Json, Router};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -18,10 +18,13 @@ pub fn router() -> Router<AppState> {
 #[derive(Debug, Deserialize)]
 pub struct ListTenantsQuery {
     /// Optional filter by tenant slug.
+    #[allow(dead_code)]
     pub slug: Option<String>,
     /// Page number (1-indexed).
+    #[allow(dead_code)]
     pub page: Option<u32>,
     /// Items per page.
+    #[allow(dead_code)]
     pub per_page: Option<u32>,
 }
 
@@ -43,6 +46,7 @@ pub struct CreateTenantRequest {
     /// The tenant's URL slug.
     pub slug: String,
     /// The desired isolation level.
+    #[allow(dead_code)]
     pub isolation_level: Option<String>,
 }
 

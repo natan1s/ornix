@@ -86,41 +86,13 @@ struct MagicSignature {
 }
 
 const MAGIC_SIGNATURES: &[MagicSignature] = &[
-    MagicSignature {
-        offset: 0,
-        bytes: b"%PDF",
-        mime_type: "application/pdf",
-    },
-    MagicSignature {
-        offset: 0,
-        bytes: b"\x89PNG",
-        mime_type: "image/png",
-    },
-    MagicSignature {
-        offset: 0,
-        bytes: b"\xFF\xD8\xFF",
-        mime_type: "image/jpeg",
-    },
-    MagicSignature {
-        offset: 0,
-        bytes: b"GIF87a",
-        mime_type: "image/gif",
-    },
-    MagicSignature {
-        offset: 0,
-        bytes: b"GIF89a",
-        mime_type: "image/gif",
-    },
-    MagicSignature {
-        offset: 0,
-        bytes: b"RIFF",
-        mime_type: "image/webp",
-    },
-    MagicSignature {
-        offset: 0,
-        bytes: b"PK\x03\x04",
-        mime_type: "application/zip",
-    },
+    MagicSignature { offset: 0, bytes: b"%PDF", mime_type: "application/pdf" },
+    MagicSignature { offset: 0, bytes: b"\x89PNG", mime_type: "image/png" },
+    MagicSignature { offset: 0, bytes: b"\xFF\xD8\xFF", mime_type: "image/jpeg" },
+    MagicSignature { offset: 0, bytes: b"GIF87a", mime_type: "image/gif" },
+    MagicSignature { offset: 0, bytes: b"GIF89a", mime_type: "image/gif" },
+    MagicSignature { offset: 0, bytes: b"RIFF", mime_type: "image/webp" },
+    MagicSignature { offset: 0, bytes: b"PK\x03\x04", mime_type: "application/zip" },
 ];
 
 /// Validate the MIME type of a file by checking its magic bytes.
@@ -128,11 +100,10 @@ const MAGIC_SIGNATURES: &[MagicSignature] = &[
 /// Returns the detected MIME type if a known signature is found.
 pub fn validate_mime_type(data: &[u8]) -> Option<String> {
     for sig in MAGIC_SIGNATURES {
-        if data.len() > sig.offset + sig.bytes.len() {
-            if &data[sig.offset..sig.offset + sig.bytes.len()] == sig.bytes {
+        if data.len() > sig.offset + sig.bytes.len()
+            && &data[sig.offset..sig.offset + sig.bytes.len()] == sig.bytes {
                 return Some(sig.mime_type.to_string());
             }
-        }
     }
     None
 }

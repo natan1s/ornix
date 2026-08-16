@@ -1,7 +1,7 @@
 use axum::extract::{Query, State};
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
-use axum::{Json, routing::get, Router};
+use axum::{routing::get, Json, Router};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -9,9 +9,7 @@ use crate::state::AppState;
 
 /// Release management routes.
 pub fn router() -> Router<AppState> {
-    Router::new()
-        .route("/", get(list_releases))
-        .route("/{version}", get(get_release))
+    Router::new().route("/", get(list_releases)).route("/{version}", get(get_release))
 }
 
 /// A release summary.
@@ -28,8 +26,10 @@ pub struct ReleaseSummary {
 #[derive(Debug, Deserialize)]
 pub struct ListReleasesQuery {
     /// Optional filter by channel.
+    #[allow(dead_code)]
     pub channel: Option<String>,
     /// Optional filter for latest only.
+    #[allow(dead_code)]
     pub latest_only: Option<bool>,
 }
 

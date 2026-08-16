@@ -1,4 +1,4 @@
-use ornix_domain::session::{Session, CreateSessionInput, SessionStatus};
+use ornix_domain::session::{CreateSessionInput, Session, SessionStatus};
 use sqlx::PgPool;
 use uuid::Uuid;
 

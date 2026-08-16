@@ -10,6 +10,7 @@ pub struct ControlPlaneConfig {
     /// Database connection URL.
     pub database_url: String,
     /// Maximum database connections.
+    #[allow(dead_code)]
     pub database_max_connections: u32,
     /// Whether to run database migrations on startup.
     pub database_auto_migrate: bool,

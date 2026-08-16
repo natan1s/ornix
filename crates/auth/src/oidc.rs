@@ -58,11 +58,7 @@ pub struct OidcClient {
 impl OidcClient {
     /// Create a new OIDC client with the given configuration.
     pub fn new(config: OidcConfig) -> Self {
-        Self {
-            config,
-            discovery: None,
-            http_client: reqwest::Client::new(),
-        }
+        Self { config, discovery: None, http_client: reqwest::Client::new() }
     }
 
     /// Discover the OIDC endpoints from the issuer's well-known configuration.
@@ -79,10 +75,9 @@ impl OidcClient {
             .await
             .map_err(|e| AuthError::OidcError(format!("Discovery request failed: {e}")))?;
 
-        let discovery: OidcDiscovery = response
-            .json()
-            .await
-            .map_err(|e| AuthError::OidcError(format!("Failed to parse discovery document: {e}")))?;
+        let discovery: OidcDiscovery = response.json().await.map_err(|e| {
+            AuthError::OidcError(format!("Failed to parse discovery document: {e}"))
+        })?;
 
         tracing::info!(issuer = %discovery.issuer, "OIDC discovery completed");
         self.discovery = Some(discovery);

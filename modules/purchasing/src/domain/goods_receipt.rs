@@ -33,11 +33,7 @@ pub struct GoodsReceiptLine {
 }
 
 impl GoodsReceipt {
-    pub fn new(
-        tenant_id: Uuid,
-        purchase_order_id: Uuid,
-        received_date: chrono::NaiveDate,
-    ) -> Self {
+    pub fn new(tenant_id: Uuid, purchase_order_id: Uuid, received_date: chrono::NaiveDate) -> Self {
         Self {
             id: Uuid::new_v4(),
             tenant_id,

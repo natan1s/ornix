@@ -36,11 +36,7 @@ pub struct Activity {
 }
 
 impl Activity {
-    pub fn new(
-        tenant_id: Uuid,
-        activity_type: ActivityType,
-        subject: String,
-    ) -> Self {
+    pub fn new(tenant_id: Uuid, activity_type: ActivityType, subject: String) -> Self {
         Self {
             id: Uuid::new_v4(),
             tenant_id,
@@ -97,7 +93,7 @@ impl Activity {
     }
 
     pub fn is_overdue(&self) -> bool {
-        self.due_date.map_or(false, |d| {
+        self.due_date.is_some_and(|d| {
             chrono::Local::now().date_naive() > d && self.status == ActivityStatus::Planned
         })
     }

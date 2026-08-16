@@ -1,7 +1,7 @@
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
-use axum::{Json, routing::get, Router};
+use axum::{routing::get, Json, Router};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -27,7 +27,9 @@ pub struct FeatureFlag {
 #[derive(Debug, Deserialize)]
 pub struct CreateFeatureRequest {
     pub key: String,
+    #[allow(dead_code)]
     pub description: String,
+    #[allow(dead_code)]
     pub enabled: bool,
 }
 
@@ -35,13 +37,12 @@ pub struct CreateFeatureRequest {
 #[derive(Debug, Deserialize)]
 pub struct UpdateFeatureRequest {
     pub enabled: bool,
+    #[allow(dead_code)]
     pub description: Option<String>,
 }
 
 /// List feature flags.
-async fn list_features(
-    State(_state): State<AppState>,
-) -> impl IntoResponse {
+async fn list_features(State(_state): State<AppState>) -> impl IntoResponse {
     // TODO: Implement feature flag listing.
     let features: Vec<FeatureFlag> = vec![];
     Json(features)

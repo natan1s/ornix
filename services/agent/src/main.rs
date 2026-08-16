@@ -9,7 +9,7 @@ mod verify;
 
 use config::AgentConfig;
 use ornix_config::loader::load_config;
-use ornix_observability::tracing_setup::{TracingConfig, init_tracing};
+use ornix_observability::tracing_setup::{init_tracing, TracingConfig};
 use state::{AgentState, AgentStateEnum};
 
 /// Entry point for the Ornix Agent service.
@@ -68,12 +68,12 @@ async fn main() -> anyhow::Result<()> {
             agent_state.api_key = Some(response.api_key);
             agent_state.desired_version = response.desired_version;
             agent_state.transition(AgentStateEnum::Healthy);
-        }
+        },
         Err(e) => {
             tracing::error!(error = %e, "failed to register with control plane");
             tracing::info!("agent will continue in degraded mode and retry registration");
             agent_state.transition(AgentStateEnum::Degraded);
-        }
+        },
     }
 
     // ── 5. Start Main Loop ─────────────────────────────────────────────

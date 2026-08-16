@@ -1,4 +1,4 @@
-use ornix_domain::tenant::{Tenant, CreateTenantInput, UpdateTenantInput, TenantStatus};
+use ornix_domain::tenant::{CreateTenantInput, Tenant, TenantStatus, UpdateTenantInput};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -58,7 +58,7 @@ impl TenantRepository {
         .map_err(|e| match e {
             sqlx::Error::Database(db_err) if db_err.is_unique_violation() => {
                 RepositoryError::Duplicate(format!("Tenant slug '{}' already exists", input.slug))
-            }
+            },
             other => RepositoryError::Database(other),
         })?;
         Ok(tenant)

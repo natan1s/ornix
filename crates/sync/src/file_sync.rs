@@ -79,12 +79,7 @@ pub enum FileSyncStatus {
 
 impl FileSyncOperation {
     /// Create a new file upload operation.
-    pub fn new_upload(
-        file_id: Uuid,
-        device_id: Uuid,
-        user_id: Uuid,
-        tenant_id: Uuid,
-    ) -> Self {
+    pub fn new_upload(file_id: Uuid, device_id: Uuid, user_id: Uuid, tenant_id: Uuid) -> Self {
         Self {
             operation_id: Uuid::now_v7(),
             file_id,
@@ -101,12 +96,7 @@ impl FileSyncOperation {
     }
 
     /// Create a new file download operation.
-    pub fn new_download(
-        file_id: Uuid,
-        device_id: Uuid,
-        user_id: Uuid,
-        tenant_id: Uuid,
-    ) -> Self {
+    pub fn new_download(file_id: Uuid, device_id: Uuid, user_id: Uuid, tenant_id: Uuid) -> Self {
         Self {
             operation_id: Uuid::now_v7(),
             file_id,
@@ -124,8 +114,7 @@ impl FileSyncOperation {
 
     /// Calculate the progress as a fraction (0.0 to 1.0).
     pub fn progress(&self) -> Option<f64> {
-        self.total_size
-            .map(|total| self.bytes_transferred as f64 / total as f64)
+        self.total_size.map(|total| self.bytes_transferred as f64 / total as f64)
     }
 }
 
@@ -171,9 +160,7 @@ pub async fn sync_file_download(
 ///
 /// This is called after a successful download to mark the file as
 /// synced on the device.
-pub async fn confirm_file_received(
-    operation_id: Uuid,
-) -> Result<(), FileSyncError> {
+pub async fn confirm_file_received(operation_id: Uuid) -> Result<(), FileSyncError> {
     tracing::debug!(operation_id = %operation_id, "confirmed file received");
     Ok(())
 }

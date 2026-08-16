@@ -1,7 +1,7 @@
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
-use axum::{Json, Router, routing::get};
+use axum::{routing::get, Json, Router};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -32,12 +32,15 @@ pub struct ReleaseResponse {
 pub struct CreateReleaseRequest {
     pub version: String,
     pub channel: String,
+    #[allow(dead_code)]
     pub release_notes: Option<String>,
+    #[allow(dead_code)]
     pub mandatory: Option<bool>,
 }
 
 /// A release manifest response.
 #[derive(Debug, Serialize)]
+#[allow(dead_code)]
 pub struct ManifestResponse {
     pub release: ReleaseResponse,
     pub artifacts: Vec<ArtifactSummary>,
@@ -45,6 +48,7 @@ pub struct ManifestResponse {
 
 /// An artifact summary.
 #[derive(Debug, Serialize)]
+#[allow(dead_code)]
 pub struct ArtifactSummary {
     pub id: Uuid,
     pub name: String,
@@ -55,9 +59,7 @@ pub struct ArtifactSummary {
 }
 
 /// List all releases.
-async fn list_releases(
-    State(_state): State<AppState>,
-) -> impl IntoResponse {
+async fn list_releases(State(_state): State<AppState>) -> impl IntoResponse {
     // TODO: Implement release listing from database.
     let releases: Vec<ReleaseResponse> = vec![];
     Json(releases)
@@ -74,10 +76,7 @@ async fn create_release(
         "creating release"
     );
     // TODO: Implement release creation.
-    (
-        StatusCode::CREATED,
-        Json(serde_json::json!({ "status": "created", "version": body.version })),
-    )
+    (StatusCode::CREATED, Json(serde_json::json!({ "status": "created", "version": body.version })))
 }
 
 /// Get a release by ID.

@@ -84,8 +84,7 @@ impl RelayStream {
 
     /// Calculate the progress as a fraction (0.0 to 1.0).
     pub fn progress(&self) -> Option<f64> {
-        self.total_size
-            .map(|total| self.bytes_transferred as f64 / total as f64)
+        self.total_size.map(|total| self.bytes_transferred as f64 / total as f64)
     }
 }
 
@@ -105,10 +104,7 @@ pub struct FileRelay {
 impl FileRelay {
     /// Create a new file relay.
     pub fn new(upload_timeout_secs: u64, download_window_secs: u64) -> Self {
-        Self {
-            upload_timeout_secs,
-            download_window_secs,
-        }
+        Self { upload_timeout_secs, download_window_secs }
     }
 
     /// Initiate a file relay from a source device to a recipient.

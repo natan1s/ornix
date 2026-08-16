@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 
 /// The root application configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Default)]
 pub struct AppConfig {
     /// Database configuration.
     pub database: DatabaseConfig,
@@ -30,19 +31,6 @@ impl AppConfig {
     }
 }
 
-impl Default for AppConfig {
-    fn default() -> Self {
-        Self {
-            database: DatabaseConfig::default(),
-            redis: RedisConfig::default(),
-            nats: NatsConfig::default(),
-            server: ServerConfig::default(),
-            auth: AuthConfig::default(),
-            shared_storage: SharedStorageConfig::default(),
-            observability: ObservabilityConfig::default(),
-        }
-    }
-}
 
 /// Database (PostgreSQL) configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -83,12 +71,7 @@ pub struct RedisConfig {
 
 impl Default for RedisConfig {
     fn default() -> Self {
-        Self {
-            url: "redis://localhost:6379".to_string(),
-            password: None,
-            db: 0,
-            pool_size: 10,
-        }
+        Self { url: "redis://localhost:6379".to_string(), password: None, db: 0, pool_size: 10 }
     }
 }
 
@@ -167,7 +150,7 @@ impl Default for AuthConfig {
         Self {
             jwt_secret: "change-me-in-production".to_string(),
             access_token_lifetime_secs: 900,     // 15 minutes
-            refresh_token_lifetime_secs: 604800,  // 7 days
+            refresh_token_lifetime_secs: 604800, // 7 days
             oidc_issuer: None,
             oidc_client_id: None,
             oidc_client_secret: None,

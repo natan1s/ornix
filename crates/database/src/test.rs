@@ -23,14 +23,7 @@ pub async fn setup_test_db() -> Result<PgPool, sqlx::Error> {
 /// This truncates all data but preserves the schema, useful for
 /// test isolation between test cases.
 pub async fn cleanup_test_db(pool: &PgPool) -> Result<(), sqlx::Error> {
-    let tables = [
-        "audit_events",
-        "user_roles",
-        "sessions",
-        "users",
-        "roles",
-        "tenants",
-    ];
+    let tables = ["audit_events", "user_roles", "sessions", "users", "roles", "tenants"];
 
     for table in &tables {
         let query = format!("TRUNCATE TABLE {table} CASCADE");

@@ -24,14 +24,7 @@ pub struct TaxRate {
 
 impl TaxRate {
     pub fn new(tenant_id: Uuid, name: String, rate: Decimal, tax_type: TaxType) -> Self {
-        Self {
-            id: Uuid::new_v4(),
-            tenant_id,
-            name,
-            rate,
-            tax_type,
-            is_active: true,
-        }
+        Self { id: Uuid::new_v4(), tenant_id, name, rate, tax_type, is_active: true }
     }
 
     pub fn calculate_tax(&self, amount: Decimal) -> Decimal {

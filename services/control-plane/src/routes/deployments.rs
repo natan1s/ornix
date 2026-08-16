@@ -1,7 +1,7 @@
 use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
-use axum::{Json, routing::get, Router};
+use axum::{routing::get, Json, Router};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -36,9 +36,7 @@ pub struct CreateDeploymentRequest {
 }
 
 /// List deployments.
-async fn list_deployments(
-    State(_state): State<AppState>,
-) -> impl IntoResponse {
+async fn list_deployments(State(_state): State<AppState>) -> impl IntoResponse {
     // TODO: Implement deployment listing.
     let deployments: Vec<DeploymentSummary> = vec![];
     Json(deployments)

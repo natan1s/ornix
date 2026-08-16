@@ -41,12 +41,7 @@ pub struct DeviceIdentity {
 
 impl DeviceIdentity {
     /// Create a new device identity.
-    pub fn new(
-        user_id: Uuid,
-        tenant_id: Uuid,
-        device_name: String,
-        device_type: String,
-    ) -> Self {
+    pub fn new(user_id: Uuid, tenant_id: Uuid, device_name: String, device_type: String) -> Self {
         Self {
             device_id: generate_device_id(),
             user_id,

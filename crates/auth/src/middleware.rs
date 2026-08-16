@@ -5,7 +5,6 @@ use uuid::Uuid;
 ///
 /// These types are used as extractors in Axum handlers to require
 /// authentication and provide the authenticated user's context.
-
 /// The authenticated identity extracted from the request.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AuthIdentity {
@@ -48,10 +47,7 @@ pub struct RequiredPermission {
 
 impl RequiredPermission {
     pub fn new(module: &str, action: &str) -> Self {
-        Self {
-            module: module.to_string(),
-            action: action.to_string(),
-        }
+        Self { module: module.to_string(), action: action.to_string() }
     }
 }
 
@@ -64,16 +60,10 @@ pub struct AuthErrorBody {
 
 impl AuthErrorBody {
     pub fn unauthorized(message: &str) -> Self {
-        Self {
-            error: "unauthorized".to_string(),
-            message: message.to_string(),
-        }
+        Self { error: "unauthorized".to_string(), message: message.to_string() }
     }
 
     pub fn forbidden(message: &str) -> Self {
-        Self {
-            error: "forbidden".to_string(),
-            message: message.to_string(),
-        }
+        Self { error: "forbidden".to_string(), message: message.to_string() }
     }
 }

@@ -10,7 +10,7 @@ pub struct RegistryConfig {
     /// Database connection URL.
     pub database_url: String,
     /// Maximum database connections.
-    pub database_max_connections: u32,
+    pub _database_max_connections: u32,
     /// Whether to run database migrations on startup.
     pub database_auto_migrate: bool,
     /// Whether tracing is enabled.
@@ -34,7 +34,7 @@ impl RegistryConfig {
             bind_addr: config.server.bind_addr.clone(),
             port: config.server.port,
             database_url: config.database.url.clone(),
-            database_max_connections: config.database.max_connections,
+            _database_max_connections: config.database.max_connections,
             database_auto_migrate: config.database.auto_migrate,
             tracing_enabled: config.observability.tracing_enabled,
             log_level: config.observability.log_level.clone(),
