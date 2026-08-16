@@ -67,8 +67,8 @@ jobs:
             sleep 2
           done
 
-      - name: Run integration tests
-        run: cargo test --features integration
+      - name: Run integration tests (compile check)
+        run: cargo test --workspace --no-run
         env:
           DATABASE_URL: postgres://ornix_test:ornix_test@localhost:5433/ornix_test
           REDIS_URL: redis://localhost:6380

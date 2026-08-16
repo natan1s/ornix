@@ -1,8 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 /// The root application configuration.
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[derive(Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct AppConfig {
     /// Database configuration.
     pub database: DatabaseConfig,
@@ -30,7 +29,6 @@ impl AppConfig {
         crate::loader::load_config(config_path.as_deref())
     }
 }
-
 
 /// Database (PostgreSQL) configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]

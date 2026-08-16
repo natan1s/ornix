@@ -118,4 +118,3 @@ pub enum SortDirection {
     /// Descending order.
     Desc,
 }
-

@@ -101,9 +101,10 @@ const MAGIC_SIGNATURES: &[MagicSignature] = &[
 pub fn validate_mime_type(data: &[u8]) -> Option<String> {
     for sig in MAGIC_SIGNATURES {
         if data.len() > sig.offset + sig.bytes.len()
-            && &data[sig.offset..sig.offset + sig.bytes.len()] == sig.bytes {
-                return Some(sig.mime_type.to_string());
-            }
+            && &data[sig.offset..sig.offset + sig.bytes.len()] == sig.bytes
+        {
+            return Some(sig.mime_type.to_string());
+        }
     }
     None
 }

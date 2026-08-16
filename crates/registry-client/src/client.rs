@@ -133,9 +133,12 @@ impl RegistryClient {
     /// Get information about a specific release.
     pub async fn get_release(&self, version: &str) -> Result<ReleaseInfo, RegistryError> {
         let url = format!("{}/api/v1/releases/{}", self.config.base_url, version);
-        let response = self.http.get(&url).send().await.map_err(|e| {
-            RegistryError::NetworkError(e.to_string())
-        })?;
+        let response = self
+            .http
+            .get(&url)
+            .send()
+            .await
+            .map_err(|e| RegistryError::NetworkError(e.to_string()))?;
 
         match response.status().as_u16() {
             200 => response
